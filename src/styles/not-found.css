@@ -1,21 +1,8 @@
 .not-found {
   display: flex;
-  min-height: 100vh;
+  min-height: 0;
   flex-direction: column;
   padding-inline: var(--page-gutter);
-}
-
-.not-found__header,
-.not-found__footer {
-  display: flex;
-  width: min(100%, 1280px);
-  margin-inline: auto;
-}
-
-.not-found__header {
-  min-height: 92px;
-  align-items: center;
-  border-bottom: 1px solid var(--color-line);
 }
 
 .not-found__content {
@@ -84,24 +71,8 @@
   font-size: 1.1rem;
 }
 
-.not-found__footer {
-  min-height: 86px;
-  align-items: center;
-  border-top: 1px solid var(--color-line);
-  color: #899189;
-  font-size: 0.76rem;
-}
-
 @media (max-width: 480px) {
-  .not-found__header {
-    min-height: 76px;
-  }
-
   .not-found__content {
     padding-block: 3.5rem;
-  }
-
-  .not-found__footer {
-    min-height: 72px;
   }
 }

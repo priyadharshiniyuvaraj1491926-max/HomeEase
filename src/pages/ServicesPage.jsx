@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ApiError, requestJson } from '../api/requestJson.js'
 import {
   EmptyState,
@@ -115,16 +114,7 @@ function ServicesPage() {
   }
 
   return (
-    <main className="services-page">
-      <header className="services-page__header">
-        <Link className="services-page__brand" to="/">
-          HomeEase
-        </Link>
-        <nav className="services-page__nav" aria-label="Main navigation">
-          <Link to="/">Home</Link>
-        </nav>
-      </header>
-
+    <main className="services-page" id="main-content">
       <div className="services-page__content">
         <section className="services-intro" aria-labelledby="services-title">
           <p className="services-intro__eyebrow">HomeEase catalogue</p>
