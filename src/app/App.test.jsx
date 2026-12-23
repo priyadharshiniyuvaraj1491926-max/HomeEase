@@ -58,6 +58,22 @@ describe('application routes', () => {
     )
   })
 
+  it('renders booking history from the primary navigation', () => {
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Booking history' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
   it('renders a recovery route for unknown paths', () => {
     render(
       <MemoryRouter initialEntries={['/does-not-exist']}>
@@ -73,5 +89,21 @@ describe('application routes', () => {
     expect(
       screen.getByRole('link', { name: /back to homeease/i }),
     ).toHaveAttribute('href', '/')
+  })
+
+  it('renders booking history from the primary navigation', () => {
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Booking history' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 })
