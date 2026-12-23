@@ -39,6 +39,25 @@ describe('application routes', () => {
     )
   })
 
+  it('renders the profile route without inventing account details', () => {
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Your profile' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'No personal details are displayed.',
+    )
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute(
+      'href',
+      '/profile',
+    )
+  })
+
   it('renders a recovery route for unknown paths', () => {
     render(
       <MemoryRouter initialEntries={['/does-not-exist']}>

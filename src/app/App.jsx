@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppShell from '../components/AppShell.jsx'
 import CustomerDashboardPage from '../pages/CustomerDashboardPage.jsx'
+import CustomerProfilePage from '../pages/CustomerProfilePage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import ServicesPage from '../pages/ServicesPage.jsx'
 import WelcomePage from '../pages/WelcomePage.jsx'
@@ -12,6 +13,7 @@ export function AppRoutes() {
         <Route path="/" element={<WelcomePage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/dashboard" element={<CustomerDashboardPage />} />
+        <Route path="/profile" element={<CustomerProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AppShell>
