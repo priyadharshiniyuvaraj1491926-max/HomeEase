@@ -111,6 +111,15 @@ function AppShell() {
             >
               Bookings
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
+              }
+              to="/login"
+              onClick={closeMobileMenu}
+            >
+              Sign in
+            </NavLink>
             <Link
               className="app-nav__link"
               to="/#approach"

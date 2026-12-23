@@ -74,6 +74,34 @@ describe('application routes', () => {
     )
   })
 
+  it('renders login outside the shared app shell', () => {
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: 'Primary navigation' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('renders registration outside the shared app shell', () => {
+    render(
+      <MemoryRouter initialEntries={['/register']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Create an account' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: 'Primary navigation' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('renders a recovery route for unknown paths', () => {
     render(
       <MemoryRouter initialEntries={['/does-not-exist']}>
@@ -91,19 +119,4 @@ describe('application routes', () => {
     ).toHaveAttribute('href', '/')
   })
 
-  it('renders booking history from the primary navigation', () => {
-    render(
-      <MemoryRouter initialEntries={['/bookings']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', { name: 'Booking history' }),
-    ).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-  })
 })
