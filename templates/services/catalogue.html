@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Browse Services | HomeEase{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">HOME SERVICES</p>
+  <h1>Find the right service for your home</h1>
+  <p>Browse available services and compare details before booking.</p>
+</section>
+
+<section class="filters" aria-label="Service filters">
+  <label>Search services
+    <input id="search" type="search" placeholder="Search by service name..." autocomplete="off">
+  </label>
+  <label>Category
+    <select id="category"><option value="">All categories</option></select>
+  </label>
+  <label>Minimum price
+    <input id="min-price" type="number" min="0" step="0.01" placeholder="0">
+  </label>
+  <label>Maximum price
+    <input id="max-price" type="number" min="0" step="0.01" placeholder="Any">
+  </label>
+  <label>Sort by
+    <select id="sort">
+      <option value="name">Name</option>
+      <option value="price_low">Price: low to high</option>
+      <option value="price_high">Price: high to low</option>
+      <option value="duration">Duration</option>
+    </select>
+  </label>
+  <button id="reset-filters" class="button button-secondary" type="button">Clear filters</button>
+</section>
+
+<p id="result-count" class="result-count" aria-live="polite"></p>
+<div id="catalogue-status" class="status" role="status" aria-live="polite">Loading services...</div>
+<section id="service-grid" class="service-grid" aria-label="Available services"></section>
+{% endblock %}
