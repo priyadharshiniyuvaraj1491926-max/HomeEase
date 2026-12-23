@@ -48,3 +48,22 @@ def test_missing_service_returns_404(client):
 def test_sort_options(client):
     for sort in ("name", "price_low", "price_high", "duration"):
         assert client.get(f"/services/api?sort={sort}").status_code == 200
+
+def test_get_active_service_by_id_returns_service(client):
+    from services import repository
+
+    with client.application.app_context():
+        service = repository.get_active_service_by_id(1)
+
+    assert service is not None
+    assert service["id"] == 1
+    assert service["slug"] == "home-cleaning"
+
+
+def test_get_active_service_by_id_returns_none_for_missing_service(client):
+    from services import repository
+
+    with client.application.app_context():
+        service = repository.get_active_service_by_id(9999)
+
+    assert service is None
