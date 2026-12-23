@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from './App.jsx'
+
+afterEach(() => {
+  cleanup()
+})
 
 describe('application routes', () => {
   it('renders the HomeEase welcome page at the root route', () => {
@@ -33,5 +37,21 @@ describe('application routes', () => {
     expect(
       screen.getByRole('link', { name: /back to homeease/i }),
     ).toHaveAttribute('href', '/')
+  })
+
+  it('renders booking history from the primary navigation', () => {
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Booking history' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 })
