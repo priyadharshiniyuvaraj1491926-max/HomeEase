@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} | HomeEase{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('services.catalogue') }}">← Back to services</a>
+<article class="detail-card">
+  {% if service.image_url %}
+    <img class="detail-image" src="{{ service.image_url }}" alt="{{ service.name }}">
+  {% endif %}
+  <p class="eyebrow">{{ service.category_name }}</p>
+  <h1>{{ service.name }}</h1>
+  <p>{{ service.description or service.short_description }}</p>
+  <div class="detail-meta">
+    <strong>₹{{ "%.2f"|format(service.price) }}</strong>
+    <span>{{ service.duration_minutes }} minutes</span>
+  </div>
+  <p class="muted">Booking will be available through the booking workflow.</p>
+</article>
+{% endblock %}
