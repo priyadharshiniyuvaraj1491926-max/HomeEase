@@ -8,15 +8,15 @@ import WelcomePage from '../pages/WelcomePage.jsx'
 
 export function AppRoutes() {
   return (
-    <AppShell>
-      <Routes>
+    <Routes>
+      <Route element={<AppShell />}>
         <Route path="/" element={<WelcomePage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/dashboard" element={<CustomerDashboardPage />} />
         <Route path="/profile" element={<CustomerProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AppShell>
+      </Route>
+    </Routes>
   )
 }
 

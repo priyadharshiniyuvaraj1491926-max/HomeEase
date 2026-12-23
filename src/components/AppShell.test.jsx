@@ -10,8 +10,8 @@ afterEach(() => {
 function renderShell(initialEntry = '/') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <AppShell>
-        <Routes>
+      <Routes>
+        <Route element={<AppShell />}>
           <Route
             path="/"
             element={
@@ -28,8 +28,8 @@ function renderShell(initialEntry = '/') {
               </main>
             }
           />
-        </Routes>
-      </AppShell>
+        </Route>
+      </Routes>
     </MemoryRouter>,
   )
 }

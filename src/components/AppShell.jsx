@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import BrandMark from './BrandMark.jsx'
 import '../styles/app-shell.css'
 
-function AppShell({ children }) {
+function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const menuButtonRef = useRef(null)
   const { pathname } = useLocation()
@@ -113,7 +113,9 @@ function AppShell({ children }) {
         </div>
       </header>
 
-      <div className="app-shell__content">{children}</div>
+      <div className="app-shell__content">
+        <Outlet />
+      </div>
 
       <footer className="app-footer">
         <div className="app-footer__inner">
