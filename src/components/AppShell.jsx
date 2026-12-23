@@ -84,6 +84,15 @@ function AppShell({ children }) {
             >
               Services
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
+              }
+              to="/dashboard"
+              onClick={closeMobileMenu}
+            >
+              Dashboard
+            </NavLink>
             <Link
               className="app-nav__link"
               to="/#approach"

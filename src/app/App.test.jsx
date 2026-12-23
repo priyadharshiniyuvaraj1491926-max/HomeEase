@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from './App.jsx'
+
+afterEach(cleanup)
 
 describe('application routes', () => {
   it('renders the HomeEase welcome page at the root route', () => {
@@ -16,6 +18,25 @@ describe('application routes', () => {
         name: /what feels like home/i,
       }),
     ).toBeInTheDocument()
+  })
+
+  it('renders the public dashboard route with pending integration content', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Your home, at a glance.' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Customer profile and booking information aren’t connected yet/),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    )
   })
 
   it('renders a recovery route for unknown paths', () => {
