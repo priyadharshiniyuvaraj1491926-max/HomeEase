@@ -53,15 +53,12 @@ describe('customer navigation journey', () => {
       await screen.findByRole('heading', { name: 'Booking history' }),
     ).toBeVisible()
     expect(
-      screen.getByRole('status', {
-        name: 'Booking history is not connected yet',
-      }),
+      screen.getByRole('region', { name: 'Find your bookings' }),
     ).toBeVisible()
     expect(
-      screen.getByText(
-        'No booking records are shown because a booking-history API is not available yet.',
-      ),
+      screen.getByText(/does not yet verify a signed-in customer/),
     ).toBeVisible()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
     await waitFor(() =>
       expect(bookingsLink).toHaveAttribute('aria-current', 'page'),
     )
