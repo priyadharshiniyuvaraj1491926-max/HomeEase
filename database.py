@@ -29,12 +29,34 @@ CREATE TABLE IF NOT EXISTS services (
     FOREIGN KEY (category_id) REFERENCES service_categories(id)
 );
 
+CREATE TABLE IF NOT EXISTS bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL,
+    customer_name TEXT NOT NULL,
+    customer_email TEXT NOT NULL,
+    scheduled_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN (
+            'pending', 'confirmed', 'in_progress',
+            'completed', 'cancelled'
+        )),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (service_id) REFERENCES services(id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_services_category_active
 ON services(category_id, is_active);
 
 CREATE INDEX IF NOT EXISTS idx_services_name
 ON services(name COLLATE NOCASE);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_service
+ON bookings(service_id);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_status
+ON bookings(status);
 """
+
 
 def get_db():
     if "db" not in g:
@@ -45,14 +67,17 @@ def get_db():
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
+
 def init_db():
     db = get_db()
     db.executescript(SCHEMA)
     db.commit()
 
+
 def init_app(app):
     with app.app_context():
         init_db()
+
 
 def close_db(_error=None):
     db = g.pop("db", None)
