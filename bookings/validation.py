@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 
 
 def validate_service_id(value):
@@ -33,12 +33,18 @@ def validate_scheduled_at(value, now=None):
     return scheduled_at
 
 
-def validate_booking_request(payload, now=None):
+def validate_booking_request(payload, now=None, service_lookup=None):
     if not isinstance(payload, dict):
         raise ValueError("Booking request must be a valid JSON object.")
 
     service_id = validate_service_id(payload.get("service_id"))
     scheduled_at = validate_scheduled_at(payload.get("scheduled_at"), now)
+
+    if service_lookup is not None:
+        service = service_lookup(service_id)
+
+        if service is None:
+            raise ValueError("Selected service is unavailable.")
 
     return {
         "service_id": service_id,

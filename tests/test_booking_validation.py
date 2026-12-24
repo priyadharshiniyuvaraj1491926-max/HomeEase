@@ -65,3 +65,31 @@ def test_reject_booking_request_without_service_id():
             {"scheduled_at": "2027-01-02T10:00:00+00:00"},
             datetime(2027, 1, 1, tzinfo=timezone.utc),
         )
+
+def test_valid_booking_request_with_active_service():
+    now = datetime(2027, 1, 1, 10, 0, tzinfo=timezone.utc)
+
+    result = validate_booking_request(
+        {
+            "service_id": "5",
+            "scheduled_at": "2027-01-02T10:00:00+00:00",
+        },
+        now,
+        service_lookup=lambda service_id: {"id": service_id},
+    )
+
+    assert result["service_id"] == 5
+
+
+def test_reject_booking_request_with_unavailable_service():
+    now = datetime(2027, 1, 1, 10, 0, tzinfo=timezone.utc)
+
+    with pytest.raises(ValueError, match="Selected service is unavailable"):
+        validate_booking_request(
+            {
+                "service_id": "9999",
+                "scheduled_at": "2027-01-02T10:00:00+00:00",
+            },
+            now,
+            service_lookup=lambda service_id: None,
+        )
