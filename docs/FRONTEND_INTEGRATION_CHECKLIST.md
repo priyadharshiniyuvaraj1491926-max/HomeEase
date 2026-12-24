@@ -19,7 +19,8 @@ This checklist records the customer-facing routes, verified backend endpoints, a
 - `GET /health` — backend health response.
 - `GET /services/api/categories` — active service categories.
 - `GET /services/api` — active service catalogue with search and sorting filters.
-- `GET /services/<slug>` — server-rendered service detail page.\n- `GET /bookings/api?email=<email>` — returns booking rows filtered by email. The current route does not authenticate the requester or prove booking ownership.
+- `GET /services/<slug>` — server-rendered service detail page.
+- `GET /bookings/api?email=<email>` — returns booking rows filtered by email. The current route does not authenticate the requester or prove booking ownership.
 
 The service detail endpoint currently returns HTML, not a documented JSON resource for the React customer app. Do not assume a JSON contract.
 
