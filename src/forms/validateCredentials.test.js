@@ -6,11 +6,13 @@ function createCredentialsForm({ email = '', password = '' } = {}) {
   const emailInput = document.createElement('input')
   emailInput.name = 'email'
   emailInput.type = 'email'
+  emailInput.required = true
   emailInput.value = email
 
   const passwordInput = document.createElement('input')
   passwordInput.name = 'password'
   passwordInput.type = 'password'
+  passwordInput.required = true
   passwordInput.value = password
 
   form.append(emailInput, passwordInput)
