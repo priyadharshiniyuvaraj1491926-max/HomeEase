@@ -1,9 +1,11 @@
+import { Link } from 'react-router-dom'
+
 function BrandMark({ compact = false }) {
   return (
-    <a className="brand" href="#home" aria-label="HomeEase home">
+    <Link className="brand" to="/" aria-label="HomeEase home">
       <img className="brand__mark" src="/homeease-mark.svg" alt="" />
       {!compact && <span className="brand__name">homeease</span>}
-    </a>
+    </Link>
   )
 }
 

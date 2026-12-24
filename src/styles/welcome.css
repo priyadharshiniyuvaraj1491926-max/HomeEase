@@ -4,71 +4,6 @@
   overflow: hidden;
 }
 
-.site-header {
-  padding-inline: var(--page-gutter);
-}
-
-.site-header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1280px;
-  min-height: 92px;
-  margin-inline: auto;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.brand__mark {
-  display: block;
-  width: 36px;
-  height: 36px;
-}
-
-.brand__name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.055em;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.75rem);
-  font-size: 0.88rem;
-  font-weight: 550;
-}
-
-.site-nav a {
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.site-nav a:hover {
-  color: var(--color-green);
-}
-
-.site-nav__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.78rem 1.05rem;
-  border: 1px solid #cbd4cb;
-  border-radius: 999px;
-}
-
-.site-nav__cta span {
-  color: var(--color-green);
-  font-size: 1rem;
-}
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.96fr) minmax(360px, 0.84fr);
@@ -489,29 +424,6 @@
   font-size: 2.5rem;
 }
 
-.site-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  max-width: 1280px;
-  min-height: 86px;
-  margin-inline: auto;
-  padding: 1rem var(--page-gutter);
-  border-top: 1px solid var(--color-line);
-  color: #899189;
-  font-size: 0.76rem;
-}
-
-.site-footer .brand__mark {
-  width: 30px;
-  height: 30px;
-}
-
-.site-footer p {
-  margin: 0;
-}
-
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
@@ -530,20 +442,6 @@
 }
 
 @media (max-width: 700px) {
-  .site-header__inner {
-    min-height: 76px;
-  }
-
-  .site-nav {
-    gap: 1rem;
-    font-size: 0.78rem;
-  }
-
-  .site-nav__cta {
-    gap: 0.35rem;
-    padding: 0.68rem 0.8rem;
-  }
-
   .hero {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -578,10 +476,6 @@
 }
 
 @media (max-width: 480px) {
-  .site-nav > a:first-child {
-    display: none;
-  }
-
   .hero {
     padding-top: 3.25rem;
   }
@@ -623,14 +517,4 @@
     display: none;
   }
 
-  .site-footer {
-    flex-wrap: wrap;
-    min-height: 96px;
-    gap: 0.7rem 1rem;
-  }
-
-  .site-footer p {
-    order: 1;
-    flex-basis: 100%;
-  }
 }
