@@ -1,0 +1,205 @@
+.customer-profile {
+  padding-inline: var(--page-gutter);
+}
+
+.customer-profile__content {
+  width: min(100%, 900px);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.customer-profile__eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-green-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.customer-profile h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 7vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.customer-profile__intro {
+  max-width: 42rem;
+  margin: 1rem 0 2.5rem;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.customer-profile__pending {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.customer-profile__pending h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.customer-profile__pending p {
+  max-width: 42rem;
+  margin: 0.5rem 0 0;
+  color: var(--color-ink);
+  line-height: 1.65;
+}
+
+.customer-profile__button,
+.customer-profile__cancel {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.customer-profile__button {
+  margin-top: 1.5rem;
+  color: #fff;
+  background: var(--color-green);
+}
+
+.customer-profile__button:hover {
+  background: var(--color-green-dark);
+}
+
+.customer-profile__editor {
+  max-width: 42rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.customer-profile__editor h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+}
+
+.customer-profile__notice {
+  margin: 0.5rem 0 1.5rem;
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+
+.customer-profile__errors {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-inline-start: 4px solid #9b342e;
+  background: #fff2f0;
+}
+
+.customer-profile__errors h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.customer-profile__errors ul {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.customer-profile__field {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.customer-profile__field label {
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.customer-profile__field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #8a928b;
+  border-radius: 0.45rem;
+  color: var(--color-ink);
+  background: #fff;
+  font: inherit;
+}
+
+.customer-profile__field input:focus-visible,
+.customer-profile__button:focus-visible,
+.customer-profile__cancel:focus-visible {
+  outline: 3px solid #9db85e;
+  outline-offset: 3px;
+}
+
+.customer-profile__field input[aria-invalid="true"] {
+  border-color: #9b342e;
+}
+
+.customer-profile__error {
+  margin: 0;
+  color: #8d2924;
+  font-size: 0.88rem;
+}
+
+.customer-profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.customer-profile__actions .customer-profile__button {
+  margin-top: 0;
+}
+
+.customer-profile__cancel {
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  background: transparent;
+}
+
+.customer-profile__cancel:hover {
+  background: #f0f2ec;
+}
+
+.customer-profile__save-status {
+  margin: 1.25rem 0 0;
+  color: var(--color-green-dark);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.customer-profile__services-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-green);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.customer-profile__services-link:hover {
+  background: var(--color-green-dark);
+}
