@@ -1,22 +1,9 @@
-import BrandMark from '../components/BrandMark.jsx'
 import '../styles/welcome.css'
 
 function WelcomePage() {
   return (
     <div className="welcome-page" id="home">
-      <header className="site-header">
-        <div className="site-header__inner">
-          <BrandMark />
-          <nav className="site-nav" aria-label="Main navigation">
-            <a href="#approach">Our approach</a>
-            <a className="site-nav__cta" href="#welcome">
-              Discover HomeEase <span aria-hidden="true">↗</span>
-            </a>
-          </nav>
-        </div>
-      </header>
-
-      <main>
+      <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__copy">
             <p className="eyebrow">
@@ -109,12 +96,6 @@ function WelcomePage() {
           </span>
         </section>
       </main>
-
-      <footer className="site-footer">
-        <BrandMark compact />
-        <p>Thoughtfully made for the place you call home.</p>
-        <span>© {new Date().getFullYear()} HomeEase</span>
-      </footer>
     </div>
   )
 }
