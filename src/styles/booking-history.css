@@ -1,3 +1,64 @@
+.booking-history {
+  padding-inline: var(--page-gutter);
+}
+
+.booking-history__content {
+  width: min(100%, 900px);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.booking-history__eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-green-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.booking-history h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 7vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.booking-history__intro {
+  max-width: 42rem;
+  margin: 1rem 0 2.5rem;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.booking-history__services-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-green);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.booking-history__services-link:hover {
+  background: var(--color-green-dark);
+}
+
+@media (max-width: 520px) {
+  .booking-history__pending {
+    grid-template-columns: 1fr;
+  }
+}
+
 .booking-history__lookup,
 .booking-history__empty,
 .booking-history__results {
