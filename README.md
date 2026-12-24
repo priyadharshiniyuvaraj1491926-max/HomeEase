@@ -1,58 +1,93 @@
-# HomeEase – Issue #12: Service Categories, Catalogue and Service Details
+# HomeEase
 
-This is a focused Flask implementation for Dhivya's assigned GitHub Issue #12. The cloned team repository contained planning documents but no application source code, so this ZIP is a standalone, runnable module scaffold. Coordinate its integration with the team's agreed application structure and API contracts before merging it into the shared application.
+HomeEase is a customer-facing home-services application with a Flask service-catalogue backend and a React/Vite frontend.
 
-## Included
-- Database-backed active service categories and services (SQLite).
-- Service catalogue and service detail pages.
-- Search across service name and descriptions.
-- Category and price filters.
-- Sorting by name, price, and duration.
-- API endpoints returning real database records.
-- Loading, empty, error, and not-found states.
-- Automated tests.
+## Project structure
 
-## Setup (Windows PowerShell)
+- `app.py`, `services/`, `database.py`: Flask backend and SQLite-backed service catalogue.
+- `templates/`, `static/`: Flask-rendered catalogue pages and static assets.
+- `src/`: React customer-facing frontend.
+- `tests/`: Python backend tests.
+- `src/**/*.test.jsx` and `src/**/*.test.js`: frontend tests.
+
+## Prerequisites
+
+- Python 3.10 or newer
+- Node.js 22.23.5 (the CI runtime) and npm
+- Windows PowerShell commands are shown below; equivalent shell commands can be used on other platforms.
+
+## Backend setup
+
+From the repository root:
 
 ```powershell
-cd HomeEase_Issue12_Service_Catalogue
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://127.0.0.1:5000/services/`.
+The Flask server starts at `http://127.0.0.1:5000`.
 
-Run tests:
+Useful backend endpoints:
+
+- `GET /health` — returns `{"status":"ok"}`.
+- `GET /services/api/categories` — returns active service categories.
+- `GET /services/api` — returns active services. Supports `q`, `category`, `min_price`, `max_price`, and `sort` query parameters.
+- `GET /services/<service-slug>` — renders a service detail page.
+
+The SQLite database is created automatically at `instance/homeease.sqlite3` by default. Override its location with `HOMEEASE_DATABASE`. No demo service or customer records are inserted automatically; catalogue results remain empty until real records are added through an agreed data-management workflow.
+
+Run backend tests:
 
 ```powershell
 python -m pytest -q
 ```
 
-## Database data
-The app creates the schema automatically, but intentionally does not insert fake service records. The catalogue is empty until the team's agreed admin/provider workflow creates real categories and services.
+## Frontend setup
 
-For local development, add records through SQLite using your team's approved data setup or the future provider/admin module. Do not commit real customer data or credentials.
+Open a second terminal at the repository root:
 
-## API
-- `GET /services/api/categories`
-- `GET /services/api?q=cleaning&category=cleaning&min_price=100&max_price=1000&sort=price_low`
-- `GET /services/<service-slug>`
+```powershell
+npm ci
+npm run dev
+```
 
-Supported sort values: `name`, `price_low`, `price_high`, `duration`.
+Open the local URL printed by Vite (normally `http://localhost:5173`). During development, Vite proxies `/services/api` requests to the Flask server at `http://127.0.0.1:5000`; start the backend as described above when testing the live service catalogue.
 
-## Integration notes
-- This scaffold owns the service browsing/catalogue scope only. It does not implement booking creation, provider availability, customer notifications, or authentication.
-- Agree category/service field names and API response contracts with Ashwini and Priyadharshini before integrating.
-- The UI expects `category` and `service` records from the SQLite schema in `database.py`.
-- Before production, configure a strong `SECRET_KEY`, disable debug mode, validate image URLs at the point they are entered, and use the team's shared database and authentication conventions.
+Run frontend tests and create a production build:
 
-## Suggested PR
-Title: `Implement service categories and catalogue workflow`
-Description:
-- Implements database-backed service category browsing and service details.
-- Adds catalogue search, category/price filters, and sorting.
-- Handles loading, empty, error, and not-found states.
-- Adds automated tests.
-- Closes #12
+```powershell
+npm test
+npm run build
+```
+
+To preview a production build locally:
+
+```powershell
+npm run preview
+```
+
+## Current integration boundaries
+
+- The service catalogue is connected to the existing Flask service API.
+- Login and registration screens currently provide client-side validation only. Authentication endpoints/session handling are not yet implemented.
+- Customer profile persistence and booking-history API integration are pending their agreed backend contracts.
+- Do not treat pending states as live functionality or add fabricated users, services, provider availability, or bookings.
+- The frontend CI workflow runs `npm ci`, `npm test`, and `npm run build` on pushes and pull requests.
+
+## Configuration and security
+
+- The backend reads `SECRET_KEY`, `HOMEEASE_DATABASE`, and `FLASK_DEBUG` from the environment.
+- Set a strong, private `SECRET_KEY` before deployment. Never commit secrets or a local `.env` file.
+- Keep debug mode disabled outside local development.
+- Do not add real customer data to the repository.
+
+## Contribution workflow
+
+1. Pull the latest `main` before starting work.
+2. Create a focused feature branch.
+3. Add or update tests for changed behavior.
+4. Run the relevant backend and frontend checks.
+5. Open a pull request against `main` and describe the scope, validation, and any integration dependencies.
+6. Do not merge a pull request until it has been reviewed and its checks pass.
