@@ -1,0 +1,108 @@
+.account-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding-inline: var(--page-gutter);
+}
+
+.account-page__header {
+  display: flex;
+  width: min(100%, 1280px);
+  min-height: 92px;
+  align-items: center;
+  margin-inline: auto;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.account-page__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-page__brand img {
+  width: 36px;
+  height: 36px;
+}
+
+.account-card {
+  width: min(100%, 32rem);
+  margin: auto;
+  padding: clamp(1.5rem, 6vw, 3rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem rgb(35 51 45 / 8%);
+}
+
+.account-card__eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-green);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.account-card h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.2rem, 8vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.account-card__intro,
+.account-card__notice,
+.account-card__result {
+  line-height: 1.6;
+}
+
+.account-card__intro {
+  margin: 1rem 0 1.25rem;
+  color: var(--color-ink);
+}
+
+.account-card__notice {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-green);
+  color: var(--color-ink);
+  background: #f3f5ef;
+  font-size: 0.9rem;
+}
+
+.account-card__result {
+  margin: 1rem 0 0;
+  color: var(--color-ink);
+}
+
+.account-card__return {
+  margin: 1.5rem 0 0;
+  text-align: center;
+}
+
+.account-card__return a {
+  color: var(--color-green-dark);
+  font-weight: 650;
+}
+
+@media (max-width: 480px) {
+  .account-page {
+    padding-inline: 1rem;
+  }
+
+  .account-page__header {
+    min-height: 76px;
+  }
+
+  .account-card {
+    margin-block: 2rem;
+  }
+}
