@@ -33,3 +33,16 @@ def test_provider_management(app, client):
     assert client.patch(url, json={"name": "New"}).json["name"] == "New"
     assert client.post(url + "/deactivate").json["is_active"] == 0
     assert client.post(url + "/activate").json["is_active"] == 1
+
+
+def test_category_management(app, client):
+    make_admin(app, client)
+    body = {"name": "Plumbing", "slug": "plumbing"}
+    created = client.post("/admin/api/categories", json=body)
+    assert created.status_code == 201
+    assert client.post("/admin/api/categories", json=body).status_code == 409
+    assert client.post("/admin/api/categories", json={"name": "X", "slug": "Bad Slug"}).status_code == 400
+    url = f"/admin/api/categories/{created.json['id']}"
+    assert client.patch(url, json={"name": "Cleaning"}).status_code == 409
+    assert client.post(url + "/deactivate").json["is_active"] == 0
+    assert client.post(url + "/activate").json["is_active"] == 1
