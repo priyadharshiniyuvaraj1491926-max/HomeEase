@@ -14,3 +14,11 @@ def test_owner_can_view_booking(client):
     register(client, "a@example.com")
     booking_id = client.post("/bookings/api", json=BOOKING).json["booking"]["id"]
     assert client.get(f"/bookings/api/{booking_id}").status_code == 200
+
+
+def test_other_user_cannot_view_booking(app):
+    first, second = app.test_client(), app.test_client()
+    register(first, "a@example.com")
+    register(second, "b@example.com")
+    booking_id = first.post("/bookings/api", json=BOOKING).json["booking"]["id"]
+    assert second.get(f"/bookings/api/{booking_id}").status_code == 404
