@@ -46,3 +46,16 @@ def test_category_management(app, client):
     assert client.patch(url, json={"name": "Cleaning"}).status_code == 409
     assert client.post(url + "/deactivate").json["is_active"] == 0
     assert client.post(url + "/activate").json["is_active"] == 1
+
+
+def test_service_management(app, client):
+    make_admin(app, client)
+    body = {"name": "Deep clean", "slug": "deep-clean", "price": 999, "category_id": 1}
+    created = client.post("/admin/api/services", json=body)
+    assert created.status_code == 201
+    assert client.post("/admin/api/services", json=body).status_code == 409
+    url = f"/admin/api/services/{created.json['id']}"
+    assert client.patch(url, json={"price": -1}).status_code == 400
+    assert client.patch(url, json={"price": 500}).json["price"] == 500
+    assert client.post(url + "/deactivate").json["is_active"] == 0
+    assert client.post(url + "/activate").json["is_active"] == 1
