@@ -252,3 +252,16 @@ def create_service():
         return jsonify(error="Category not found."), 404
     values = {"name": name, "slug": slug, "price": price, "category_id": category_id}
     return _insert("services", values, "service.create")
+
+
+@admin_bp.patch("/services/<int:service_id>")
+@admin_required
+def update_service(service_id):
+    if not _fetch("services", service_id):
+        return jsonify(error="Service not found."), 404
+    data = _payload()
+    validators = {"name": _text, "price": _price}
+    changes = {key: check(data[key]) for key, check in validators.items() if key in data}
+    if not changes or None in changes.values():
+        return jsonify(error="Provide a valid name or price."), 400
+    return _update("services", service_id, changes, "service.update")
