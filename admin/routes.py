@@ -85,7 +85,7 @@ def create_provider():
 @admin_bp.get("/audit-events")
 @admin_required
 def audit_events():
-    rows = get_db().execute("SELECT * FROM audit_events ORDER BY id DESC LIMIT 100").fetchall()
+    rows = get_db().execute("SELECT * FROM audit_events ORDER BY id DESC LIMIT ? OFFSET ?", _page()).fetchall()
     return jsonify(events=[dict(r) for r in rows])
 
 
