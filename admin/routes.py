@@ -271,3 +271,9 @@ def update_service(service_id):
 @admin_required
 def deactivate_service(service_id):
     return _set_active("services", service_id, False, "service")
+
+
+@admin_bp.post("/services/<int:service_id>/activate")
+@admin_required
+def activate_service(service_id):
+    return _set_active("services", service_id, True, "service")
