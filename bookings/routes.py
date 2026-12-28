@@ -56,3 +56,12 @@ def cancel_booking(booking_id):
         return jsonify(error="This booking cannot be cancelled."), 409
 
     return jsonify(message="Booking cancelled successfully.")
+
+
+@bookings_bp.get("/api/<int:booking_id>")
+@login_required
+def booking_details(booking_id):
+    booking = repository.get_booking_by_id(booking_id)
+    if not booking or booking["user_id"] != g.user["id"]:
+        return jsonify(error="Booking not found."), 404
+    return jsonify(booking=dict(booking))
