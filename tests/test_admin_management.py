@@ -66,3 +66,12 @@ def test_customer_cannot_manage_catalogue(client):
     assert client.post("/admin/api/services", json={}).status_code == 403
     assert client.post("/admin/api/categories", json={}).status_code == 403
     assert client.post("/admin/api/providers/1/deactivate").status_code == 403
+
+
+def test_admin_booking_filter_and_pagination(app, client):
+    make_admin(app, client)
+    client.post("/bookings/api", json=BOOKING)
+    client.post("/bookings/api", json=BOOKING)
+    assert len(client.get("/admin/api/bookings?limit=1").json["bookings"]) == 1
+    assert client.get("/admin/api/bookings?status=completed").json["bookings"] == []
+    assert len(client.get("/admin/api/bookings?status=pending").json["bookings"]) == 2
