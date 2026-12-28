@@ -22,7 +22,11 @@ def _audit(db, action, target_id):
 @admin_bp.get("/bookings")
 @admin_required
 def bookings():
-    rows = get_db().execute("SELECT * FROM bookings ORDER BY id DESC LIMIT ? OFFSET ?", _page()).fetchall()
+    status = request.args.get("status", "")
+    rows = get_db().execute(
+        "SELECT * FROM bookings WHERE (? = '' OR status = ?) ORDER BY id DESC LIMIT ? OFFSET ?",
+        (status, status, *_page()),
+    ).fetchall()
     return jsonify(bookings=[dict(r) for r in rows])
 
 
