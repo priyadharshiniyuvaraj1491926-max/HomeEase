@@ -59,3 +59,10 @@ def test_service_management(app, client):
     assert client.patch(url, json={"price": 500}).json["price"] == 500
     assert client.post(url + "/deactivate").json["is_active"] == 0
     assert client.post(url + "/activate").json["is_active"] == 1
+
+
+def test_customer_cannot_manage_catalogue(client):
+    register(client, "a@example.com")
+    assert client.post("/admin/api/services", json={}).status_code == 403
+    assert client.post("/admin/api/categories", json={}).status_code == 403
+    assert client.post("/admin/api/providers/1/deactivate").status_code == 403
