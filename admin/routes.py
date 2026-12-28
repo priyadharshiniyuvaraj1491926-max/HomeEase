@@ -1,3 +1,6 @@
+import re
+import sqlite3
+
 import click
 from flask import Blueprint, g, jsonify, request
 from flask.cli import with_appcontext
@@ -165,3 +168,11 @@ def activate_provider(provider_id):
 def admin_categories():
     rows = get_db().execute("SELECT * FROM service_categories ORDER BY name").fetchall()
     return jsonify(categories=[dict(r) for r in rows])
+
+
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def _slug(value):
+    value = _text(value)
+    return value if value and SLUG.fullmatch(value) else None
