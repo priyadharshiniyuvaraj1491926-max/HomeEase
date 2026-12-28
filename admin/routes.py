@@ -277,3 +277,9 @@ def deactivate_service(service_id):
 @admin_required
 def activate_service(service_id):
     return _set_active("services", service_id, True, "service")
+
+
+def _page():
+    limit = request.args.get("limit", 50, type=int)
+    offset = request.args.get("offset", 0, type=int)
+    return min(max(limit, 1), 100), min(max(offset, 0), 1_000_000)
