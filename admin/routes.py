@@ -219,3 +219,9 @@ def update_category(category_id):
 @admin_required
 def deactivate_category(category_id):
     return _set_active("service_categories", category_id, False, "category")
+
+
+@admin_bp.post("/categories/<int:category_id>/activate")
+@admin_required
+def activate_category(category_id):
+    return _set_active("service_categories", category_id, True, "category")
