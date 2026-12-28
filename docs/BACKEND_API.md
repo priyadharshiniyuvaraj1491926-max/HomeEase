@@ -29,3 +29,11 @@ Bookings created before this change have no owner and are hidden from customers.
 - `GET /bookings/api/<id>`: owner only.
 - `GET /admin/api/bookings` accepts `status`, `limit` (max 100) and `offset`.
 - `GET /admin/api/audit-events` accepts `limit` and `offset`.
+
+
+## Admin catalogue management
+
+- Providers: `GET`, `PATCH` (name) `/admin/api/providers/<id>`.
+- Categories: `GET`, `POST /admin/api/categories`; `PATCH .../<id>` (name).
+- Services: `GET`, `POST /admin/api/services`; `PATCH .../<id>` (name, price).
+- Providers, categories and services: `POST .../<id>/activate` or `/deactivate`.
