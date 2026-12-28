@@ -107,3 +107,24 @@ def provider_details(provider_id):
     if not provider:
         return jsonify(error="Provider not found."), 404
     return jsonify(provider=dict(provider))
+
+
+def _payload():
+    payload = request.get_json(silent=True)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _text(value, limit=100):
+    if isinstance(value, str) and 0 < len(value.strip()) <= limit:
+        return value.strip()
+    return None
+
+
+def _update(table, row_id, changes, action):
+    # column names come from fixed keys chosen by each caller
+    db = get_db()
+    assignments = ", ".join(f"{column} = ?" for column in changes)
+    db.execute(f"UPDATE {table} SET {assignments} WHERE id = ?", (*changes.values(), row_id))
+    _audit(db, action, row_id)
+    db.commit()
+    return jsonify(dict(_fetch(table, row_id)))
