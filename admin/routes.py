@@ -139,3 +139,16 @@ def update_provider(provider_id):
     if not name:
         return jsonify(error="Name must be 1 to 100 characters."), 400
     return _update("providers", provider_id, {"name": name}, "provider.update")
+
+
+def _set_active(table, row_id, active, label):
+    if not _fetch(table, row_id):
+        return jsonify(error=f"{label.title()} not found."), 404
+    state = "activate" if active else "deactivate"
+    return _update(table, row_id, {"is_active": int(active)}, f"{label}.{state}")
+
+
+@admin_bp.post("/providers/<int:provider_id>/deactivate")
+@admin_required
+def deactivate_provider(provider_id):
+    return _set_active("providers", provider_id, False, "provider")
