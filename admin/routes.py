@@ -232,3 +232,9 @@ def activate_category(category_id):
 def admin_services():
     rows = get_db().execute("SELECT * FROM services ORDER BY name").fetchall()
     return jsonify(services=[dict(r) for r in rows])
+
+
+def _price(value):
+    if type(value) in (int, float) and 0 <= value <= 1_000_000:
+        return value
+    return None
