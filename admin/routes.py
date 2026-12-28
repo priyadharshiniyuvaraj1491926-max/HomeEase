@@ -225,3 +225,10 @@ def deactivate_category(category_id):
 @admin_required
 def activate_category(category_id):
     return _set_active("service_categories", category_id, True, "category")
+
+
+@admin_bp.get("/services")
+@admin_required
+def admin_services():
+    rows = get_db().execute("SELECT * FROM services ORDER BY name").fetchall()
+    return jsonify(services=[dict(r) for r in rows])
