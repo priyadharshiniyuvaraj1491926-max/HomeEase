@@ -1,0 +1,95 @@
+import click
+from flask import Blueprint, g, jsonify, request
+from flask.cli import with_appcontext
+
+from auth.security import admin_required
+from bookings.lifecycle import validate_status_transition
+from database import get_db
+
+admin_bp = Blueprint("admin", __name__)
+
+
+def _audit(db, action, target_id):
+    db.execute(
+        "INSERT INTO audit_events (actor_id, action, target_id) VALUES (?, ?, ?)",
+        (g.user["id"], action, target_id),
+    )
+
+
+@admin_bp.get("/bookings")
+@admin_required
+def bookings():
+    rows = get_db().execute("SELECT * FROM bookings ORDER BY id DESC").fetchall()
+    return jsonify(bookings=[dict(r) for r in rows])
+
+
+@admin_bp.patch("/bookings/<int:booking_id>/status")
+@admin_required
+def update_status(booking_id):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("status"), str):
+        return jsonify(error="Status is required."), 400
+    db = get_db()
+    booking = db.execute("SELECT status FROM bookings WHERE id = ?", (booking_id,)).fetchone()
+    if not booking:
+        return jsonify(error="Booking not found."), 404
+    try:
+        status = validate_status_transition(booking["status"], payload["status"])
+    except ValueError as error:
+        return jsonify(error=str(error)), 409
+    cursor = db.execute(
+        "UPDATE bookings SET status = ? WHERE id = ? AND status = ?",
+        (status, booking_id, booking["status"]),
+    )
+    if cursor.rowcount != 1:
+        return jsonify(error="Booking changed. Please retry."), 409
+    _audit(db, f"booking.status.{status}", booking_id)
+    db.commit()
+    return jsonify(id=booking_id, status=status)
+
+
+@admin_bp.get("/providers")
+@admin_required
+def providers():
+    rows = get_db().execute("SELECT * FROM providers ORDER BY name").fetchall()
+    return jsonify(providers=[dict(r) for r in rows])
+
+
+@admin_bp.post("/providers")
+@admin_required
+def create_provider():
+    payload = request.get_json(silent=True)
+    payload = payload if isinstance(payload, dict) else {}
+    name, service_id = payload.get("name"), payload.get("service_id")
+    if not isinstance(name, str) or not name.strip() or type(service_id) is not int:
+        return jsonify(error="Name and integer service_id are required."), 400
+    db = get_db()
+    if not db.execute("SELECT 1 FROM services WHERE id = ?", (service_id,)).fetchone():
+        return jsonify(error="Service not found."), 404
+    cursor = db.execute(
+        "INSERT INTO providers (name, service_id) VALUES (?, ?)",
+        (name.strip()[:100], service_id),
+    )
+    _audit(db, "provider.create", cursor.lastrowid)
+    db.commit()
+    return jsonify(id=cursor.lastrowid), 201
+
+
+@admin_bp.get("/audit-events")
+@admin_required
+def audit_events():
+    rows = get_db().execute("SELECT * FROM audit_events ORDER BY id DESC LIMIT 100").fetchall()
+    return jsonify(events=[dict(r) for r in rows])
+
+
+@click.command("make-admin")
+@click.argument("email")
+@with_appcontext
+def create_admin_command(email):
+    """Promote a registered user to administrator."""
+    db = get_db()
+    cursor = db.execute("UPDATE users SET role = 'admin' WHERE email = ?", (email.strip(),))
+    db.commit()
+    if cursor.rowcount != 1:
+        raise click.ClickException("No user with that email.")
+    click.echo("User is now an administrator.")
