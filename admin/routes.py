@@ -128,3 +128,14 @@ def _update(table, row_id, changes, action):
     _audit(db, action, row_id)
     db.commit()
     return jsonify(dict(_fetch(table, row_id)))
+
+
+@admin_bp.patch("/providers/<int:provider_id>")
+@admin_required
+def update_provider(provider_id):
+    if not _fetch("providers", provider_id):
+        return jsonify(error="Provider not found."), 404
+    name = _text(_payload().get("name"))
+    if not name:
+        return jsonify(error="Name must be 1 to 100 characters."), 400
+    return _update("providers", provider_id, {"name": name}, "provider.update")
