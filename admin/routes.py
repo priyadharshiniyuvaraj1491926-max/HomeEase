@@ -265,3 +265,9 @@ def update_service(service_id):
     if not changes or None in changes.values():
         return jsonify(error="Provide a valid name or price."), 400
     return _update("services", service_id, changes, "service.update")
+
+
+@admin_bp.post("/services/<int:service_id>/deactivate")
+@admin_required
+def deactivate_service(service_id):
+    return _set_active("services", service_id, False, "service")
