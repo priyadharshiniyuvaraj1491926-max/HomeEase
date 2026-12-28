@@ -93,3 +93,17 @@ def create_admin_command(email):
     if cursor.rowcount != 1:
         raise click.ClickException("No user with that email.")
     click.echo("User is now an administrator.")
+
+
+def _fetch(table, row_id):
+    # table is always a constant from this module, never user input
+    return get_db().execute(f"SELECT * FROM {table} WHERE id = ?", (row_id,)).fetchone()
+
+
+@admin_bp.get("/providers/<int:provider_id>")
+@admin_required
+def provider_details(provider_id):
+    provider = _fetch("providers", provider_id)
+    if not provider:
+        return jsonify(error="Provider not found."), 404
+    return jsonify(provider=dict(provider))
