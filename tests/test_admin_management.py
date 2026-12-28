@@ -22,3 +22,14 @@ def test_other_user_cannot_view_booking(app):
     register(second, "b@example.com")
     booking_id = first.post("/bookings/api", json=BOOKING).json["booking"]["id"]
     assert second.get(f"/bookings/api/{booking_id}").status_code == 404
+
+
+def test_provider_management(app, client):
+    make_admin(app, client)
+    created = client.post("/admin/api/providers", json={"name": "P", "service_id": 1})
+    url = f"/admin/api/providers/{created.json['id']}"
+    assert client.get(url).status_code == 200
+    assert client.patch(url, json={"name": " "}).status_code == 400
+    assert client.patch(url, json={"name": "New"}).json["name"] == "New"
+    assert client.post(url + "/deactivate").json["is_active"] == 0
+    assert client.post(url + "/activate").json["is_active"] == 1
