@@ -238,3 +238,17 @@ def _price(value):
     if type(value) in (int, float) and 0 <= value <= 1_000_000:
         return value
     return None
+
+
+@admin_bp.post("/services")
+@admin_required
+def create_service():
+    data = _payload()
+    name, slug = _text(data.get("name")), _slug(data.get("slug"))
+    price, category_id = _price(data.get("price")), data.get("category_id")
+    if not name or not slug or price is None or type(category_id) is not int:
+        return jsonify(error="name, slug, price and category_id are required."), 400
+    if not 0 < category_id < 2**63 or not _fetch("service_categories", category_id):
+        return jsonify(error="Category not found."), 404
+    values = {"name": name, "slug": slug, "price": price, "category_id": category_id}
+    return _insert("services", values, "service.create")
