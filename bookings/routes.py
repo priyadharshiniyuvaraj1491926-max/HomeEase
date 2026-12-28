@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
+
+from auth.security import login_required
 
 from bookings import repository
 from bookings.validation import validate_booking_request
@@ -8,6 +10,7 @@ bookings_bp = Blueprint("bookings", __name__)
 
 
 @bookings_bp.post("/api")
+@login_required
 def create_booking():
     payload = request.get_json(silent=True)
 
@@ -17,17 +20,12 @@ def create_booking():
             service_lookup=get_active_service_by_id,
         )
 
-        if not isinstance(payload.get("customer_name"), str) or not payload["customer_name"].strip():
-            return jsonify(error="Customer name is required."), 400
-
-        if not isinstance(payload.get("customer_email"), str) or "@" not in payload["customer_email"]:
-            return jsonify(error="A valid customer email is required."), 400
-
         booking = repository.create_booking(
             data["service_id"],
-            payload["customer_name"].strip(),
-            payload["customer_email"].strip().lower(),
+            g.user["name"],
+            g.user["email"],
             data["scheduled_at"].isoformat(),
+            g.user["id"],
         )
 
         return jsonify(
@@ -40,20 +38,18 @@ def create_booking():
 
 
 @bookings_bp.get("/api")
+@login_required
 def customer_bookings():
-    email = request.args.get("email", "").strip().lower()
-
-    if not email or "@" not in email:
-        return jsonify(error="A valid customer email is required."), 400
-
-    bookings = repository.list_customer_bookings(email)
+    bookings = repository.list_customer_bookings(g.user["id"])
 
     return jsonify(bookings=[dict(booking) for booking in bookings])
 
 
 @bookings_bp.post("/api/<int:booking_id>/cancel")
+@login_required
 def cancel_booking(booking_id):
-    if not repository.get_booking_by_id(booking_id):
+    booking = repository.get_booking_by_id(booking_id)
+    if not booking or booking["user_id"] != g.user["id"]:
         return jsonify(error="Booking not found."), 404
 
     if not repository.cancel_booking(booking_id):

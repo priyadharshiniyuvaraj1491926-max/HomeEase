@@ -1,17 +1,17 @@
 from database import get_db
 
 
-def create_booking(service_id, customer_name, customer_email, scheduled_at):
+def create_booking(service_id, customer_name, customer_email, scheduled_at, user_id=None):
     db = get_db()
 
     cursor = db.execute(
         """
         INSERT INTO bookings (
-            service_id, customer_name, customer_email, scheduled_at
+            service_id, customer_name, customer_email, scheduled_at, user_id
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?)
         """,
-        (service_id, customer_name, customer_email, scheduled_at),
+        (service_id, customer_name, customer_email, scheduled_at, user_id),
     )
 
     db.commit()
@@ -23,7 +23,7 @@ def get_booking_by_id(booking_id):
         """
         SELECT b.id, b.service_id, b.customer_name,
                b.customer_email, b.scheduled_at, b.status,
-               b.created_at, s.name AS service_name
+               b.created_at, b.user_id, s.name AS service_name
         FROM bookings b
         JOIN services s ON s.id = b.service_id
         WHERE b.id = ?
@@ -32,7 +32,7 @@ def get_booking_by_id(booking_id):
     ).fetchone()
 
 
-def list_customer_bookings(customer_email):
+def list_customer_bookings(user_id):
     return get_db().execute(
         """
         SELECT b.id, b.service_id, b.customer_name,
@@ -40,10 +40,10 @@ def list_customer_bookings(customer_email):
                b.created_at, s.name AS service_name
         FROM bookings b
         JOIN services s ON s.id = b.service_id
-        WHERE b.customer_email = ?
+        WHERE b.user_id = ?
         ORDER BY b.created_at DESC
         """,
-        (customer_email,),
+        (user_id,),
     ).fetchall()
 
 

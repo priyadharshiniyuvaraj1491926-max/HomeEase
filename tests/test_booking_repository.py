@@ -18,14 +18,17 @@ def test_create_and_get_booking(client):
 
 def test_list_customer_bookings(client):
     with client.application.app_context():
+        from database import get_db
+        get_db().execute("INSERT INTO users (name, email, password_hash) VALUES ('T', 'test@example.com', 'x')")
         repository.create_booking(
             1,
             "Test Customer",
             "test@example.com",
             "2027-01-10T10:00:00+05:30",
+            user_id=1,
         )
 
-        bookings = repository.list_customer_bookings("test@example.com")
+        bookings = repository.list_customer_bookings(1)
 
         assert len(bookings) == 1
         assert bookings[0]["service_name"] is not None

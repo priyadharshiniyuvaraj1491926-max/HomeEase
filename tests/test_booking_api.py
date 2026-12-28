@@ -1,3 +1,15 @@
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def signed_in(client):
+    client.post("/auth/api/register", json={
+        "name": "Test Customer",
+        "email": "test@example.com",
+        "password": "test-password-123",
+    })
+
+
 def test_create_booking_api(client):
     response = client.post("/bookings/api", json={
         "service_id": 1,
@@ -10,14 +22,15 @@ def test_create_booking_api(client):
     assert response.json["booking"]["status"] == "pending"
 
 
-def test_create_booking_missing_customer_name(client):
+def test_create_booking_uses_signed_in_name(client):
     response = client.post("/bookings/api", json={
         "service_id": 1,
         "customer_email": "test@example.com",
         "scheduled_at": "2099-01-10T10:00:00+05:30",
     })
 
-    assert response.status_code == 400
+    assert response.status_code == 201
+    assert response.json["booking"]["customer_name"] == "Test Customer"
 
 
 def test_get_customer_booking_history(client):
