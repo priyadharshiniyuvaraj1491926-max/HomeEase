@@ -158,3 +158,10 @@ def deactivate_provider(provider_id):
 @admin_required
 def activate_provider(provider_id):
     return _set_active("providers", provider_id, True, "provider")
+
+
+@admin_bp.get("/categories")
+@admin_required
+def admin_categories():
+    rows = get_db().execute("SELECT * FROM service_categories ORDER BY name").fetchall()
+    return jsonify(categories=[dict(r) for r in rows])
