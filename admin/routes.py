@@ -152,3 +152,9 @@ def _set_active(table, row_id, active, label):
 @admin_required
 def deactivate_provider(provider_id):
     return _set_active("providers", provider_id, False, "provider")
+
+
+@admin_bp.post("/providers/<int:provider_id>/activate")
+@admin_required
+def activate_provider(provider_id):
+    return _set_active("providers", provider_id, True, "provider")
