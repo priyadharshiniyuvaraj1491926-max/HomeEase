@@ -176,3 +176,26 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def _slug(value):
     value = _text(value)
     return value if value and SLUG.fullmatch(value) else None
+
+
+def _insert(table, values, action):
+    db = get_db()
+    columns = ", ".join(values)
+    marks = ", ".join("?" for _ in values)
+    try:
+        cursor = db.execute(f"INSERT INTO {table} ({columns}) VALUES ({marks})", tuple(values.values()))
+    except sqlite3.IntegrityError:
+        return jsonify(error="That name or slug already exists."), 409
+    _audit(db, action, cursor.lastrowid)
+    db.commit()
+    return jsonify(id=cursor.lastrowid), 201
+
+
+@admin_bp.post("/categories")
+@admin_required
+def create_category():
+    data = _payload()
+    name, slug = _text(data.get("name")), _slug(data.get("slug"))
+    if not name or not slug:
+        return jsonify(error="A name and a lowercase slug are required."), 400
+    return _insert("service_categories", {"name": name, "slug": slug}, "category.create")
