@@ -199,3 +199,17 @@ def create_category():
     if not name or not slug:
         return jsonify(error="A name and a lowercase slug are required."), 400
     return _insert("service_categories", {"name": name, "slug": slug}, "category.create")
+
+
+@admin_bp.patch("/categories/<int:category_id>")
+@admin_required
+def update_category(category_id):
+    if not _fetch("service_categories", category_id):
+        return jsonify(error="Category not found."), 404
+    name = _text(_payload().get("name"))
+    if not name:
+        return jsonify(error="Name must be 1 to 100 characters."), 400
+    try:
+        return _update("service_categories", category_id, {"name": name}, "category.update")
+    except sqlite3.IntegrityError:
+        return jsonify(error="That name already exists."), 409
