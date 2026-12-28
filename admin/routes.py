@@ -213,3 +213,9 @@ def update_category(category_id):
         return _update("service_categories", category_id, {"name": name}, "category.update")
     except sqlite3.IntegrityError:
         return jsonify(error="That name already exists."), 409
+
+
+@admin_bp.post("/categories/<int:category_id>/deactivate")
+@admin_required
+def deactivate_category(category_id):
+    return _set_active("service_categories", category_id, False, "category")
