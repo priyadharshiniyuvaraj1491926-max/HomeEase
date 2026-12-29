@@ -35,7 +35,12 @@ Useful backend endpoints:
 - `GET /services/api/categories` — returns active service categories.
 - `GET /services/api` — returns active services. Supports `q`, `category`, `min_price`, `max_price`, and `sort` query parameters.
 - `GET /services/<service-slug>` — renders a service detail page.
-- `POST /auth/api/register` and `POST /auth/api/login` — create an account or start an authenticated session using an HttpOnly session cookie.\n- `GET /auth/api/me` and `PATCH /auth/api/me` — read or update the signed-in customer's name. Email remains the sign-in identifier.\n- `POST /auth/api/logout` — invalidate the current session.\n- `POST /bookings/api` — create a booking for the signed-in customer.\n- `GET /bookings/api` — list only the signed-in customer's bookings; the email query parameter is not used for authorization.\n- `GET /bookings/api/<id>` and `POST /bookings/api/<id>/cancel` — read or cancel a booking owned by the signed-in customer.
+- `POST /auth/api/register` and `POST /auth/api/login` — create an account or start an authenticated session using an HttpOnly session cookie.
+- `GET /auth/api/me` and `PATCH /auth/api/me` — read or update the signed-in customer's name. Email remains the sign-in identifier.
+- `POST /auth/api/logout` — invalidate the current session.
+- `POST /bookings/api` — create a booking for the signed-in customer.
+- `GET /bookings/api` — list only the signed-in customer's bookings; the email query parameter is not used for authorization.
+- `GET /bookings/api/<id>` and `POST /bookings/api/<id>/cancel` — read or cancel a booking owned by the signed-in customer.
 
 The SQLite database is created automatically at `instance/homeease.sqlite3` by default. Override its location with `HOMEEASE_DATABASE`. No demo service or customer records are inserted automatically; catalogue results remain empty until real records are added through an agreed data-management workflow.
 
