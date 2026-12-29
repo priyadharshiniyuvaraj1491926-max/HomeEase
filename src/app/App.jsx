@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider, useAuth } from '../auth/AuthContext.jsx'
 import AppShell from '../components/AppShell.jsx'
 import BookingHistoryPage from '../pages/BookingHistoryPage.jsx'
+import BookingCreatePage from '../pages/BookingCreatePage.jsx'
 import CustomerDashboardPage from '../pages/CustomerDashboardPage.jsx'
 import CustomerProfilePage from '../pages/CustomerProfilePage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
@@ -25,6 +26,7 @@ export function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/" element={<WelcomePage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/:serviceId/book" element={<ProtectedRoute><BookingCreatePage /></ProtectedRoute>} />
           <Route path="/bookings" element={<ProtectedRoute><BookingHistoryPage /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><CustomerDashboardPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><CustomerProfilePage /></ProtectedRoute>} />
