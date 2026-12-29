@@ -52,6 +52,7 @@ describe('services page', () => {
     expect(await screen.findByRole('heading', { name: 'Test catalogue entry' }))
       .toBeVisible()
     expect(screen.getByText('Test category')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Book this service' })).toHaveAttribute('href', '/services/1/book')
     expect(screen.getByText('Duration: 60 minutes')).toBeVisible()
     expect(fetchMock).toHaveBeenCalledWith('/services/api?sort=name', undefined)
     expect(screen.queryByText('0')).not.toBeInTheDocument()
