@@ -60,3 +60,26 @@ def test_login_rate_limit(client):
     body = {"email": "x@example.com", "password": "wrong-password"}
     codes = [client.post("/auth/api/login", json=body).status_code for _ in range(11)]
     assert codes[-1] == 429
+
+
+def test_customer_can_read_and_update_own_profile(client):
+    created = register(client)
+    assert created.status_code == 201
+    profile = client.get("/auth/api/me")
+    assert profile.status_code == 200
+    assert profile.json["user"]["name"] == "A"
+
+    updated = client.patch("/auth/api/me", json={"name": "Updated Customer"})
+    assert updated.status_code == 200
+    assert updated.json["user"]["name"] == "Updated Customer"
+    assert updated.json["user"]["email"] == "a@example.com"
+
+
+def test_profile_update_requires_authentication(client):
+    assert client.patch("/auth/api/me", json={"name": "Changed"}).status_code == 401
+
+
+def test_profile_update_validates_name(client):
+    register(client)
+    assert client.patch("/auth/api/me", json={"name": "   "}).status_code == 400
+    assert client.patch("/auth/api/me", json={"name": "x" * 101}).status_code == 400
