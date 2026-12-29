@@ -7,7 +7,14 @@ import {
   updateCurrentUser,
 } from '../api/auth.js'
 
-const AuthContext = createContext(null)
+const AuthContext = createContext({
+  user: null,
+  loading: false,
+  signIn: async () => { throw new Error('Authentication provider is unavailable.') },
+  signUp: async () => { throw new Error('Authentication provider is unavailable.') },
+  signOut: async () => { throw new Error('Authentication provider is unavailable.') },
+  saveProfile: async () => { throw new Error('Authentication provider is unavailable.') },
+})
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -16,15 +23,9 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
     getCurrentUser()
-      .then((result) => {
-        if (active) setUser(result.user)
-      })
-      .catch(() => {
-        if (active) setUser(null)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+      .then((result) => { if (active) setUser(result.user) })
+      .catch(() => { if (active) setUser(null) })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
 
@@ -59,7 +60,5 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  const value = useContext(AuthContext)
-  if (!value) throw new Error('useAuth must be used within AuthProvider')
-  return value
+  return useContext(AuthContext)
 }
