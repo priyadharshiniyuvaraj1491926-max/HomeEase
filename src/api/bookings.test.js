@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cancelCustomerBooking, getCustomerBookings } from './bookings.js'
+import { cancelCustomerBooking, createCustomerBooking, getCustomerBookings } from './bookings.js'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -9,6 +9,14 @@ describe('customer booking API', () => {
     vi.stubGlobal('fetch', fetchMock)
     await expect(getCustomerBookings()).resolves.toEqual({ bookings: [] })
     expect(fetchMock).toHaveBeenCalledWith('/bookings/api', undefined)
+  })
+
+  it('creates a booking with the selected service and ISO date', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201, json: async () => ({ booking: { id: 4 } }) })
+    vi.stubGlobal('fetch', fetchMock)
+    const payload = { service_id: 3, scheduled_at: '2027-02-10T10:00:00.000Z' }
+    await expect(createCustomerBooking(payload)).resolves.toEqual({ booking: { id: 4 } })
+    expect(fetchMock).toHaveBeenCalledWith('/bookings/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
   })
 
   it('posts a cancellation request for the selected booking', async () => {
