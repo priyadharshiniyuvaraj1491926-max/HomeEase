@@ -35,6 +35,7 @@ Useful backend endpoints:
 - `GET /services/api/categories` — returns active service categories.
 - `GET /services/api` — returns active services. Supports `q`, `category`, `min_price`, `max_price`, and `sort` query parameters.
 - `GET /services/<service-slug>` — renders a service detail page.
+- `GET /bookings/api?email=<email>` — returns booking rows filtered by the supplied email address. This endpoint currently does not authenticate the requester or verify booking ownership; use controlled test data only, never real customer data.
 
 The SQLite database is created automatically at `instance/homeease.sqlite3` by default. Override its location with `HOMEEASE_DATABASE`. No demo service or customer records are inserted automatically; catalogue results remain empty until real records are added through an agreed data-management workflow.
 
@@ -53,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). During development, Vite proxies `/services/api` requests to the Flask server at `http://127.0.0.1:5000`; start the backend as described above when testing the live service catalogue.
+Open the local URL printed by Vite (normally `http://localhost:5173`). During development, Vite proxies `/services/api` and `/bookings/api` requests to the Flask server at `http://127.0.0.1:5000`; start the backend as described above when testing these integrations.
 
 Run frontend tests and create a production build:
 
@@ -71,10 +72,10 @@ npm run preview
 ## Current integration boundaries
 
 - The service catalogue is connected to the existing Flask service API.
-- Login and registration screens currently provide client-side validation only. Authentication endpoints/session handling are not yet implemented.
-- Customer profile persistence and booking-history API integration are pending their agreed backend contracts.
+- Login and registration screens provide client-side validation only. Authentication endpoints and session handling are not yet implemented.
+- The customer dashboard and profile screens are present, but customer summary retrieval and profile read/update persistence are pending authenticated backend contracts.
+- Booking history calls `GET /bookings/api?email=<email>` and handles loading, empty, error, and populated responses. Because the endpoint trusts an email query parameter without authenticating the requester or verifying ownership, this integration is for controlled testing only and is not production-safe.
 - Do not treat pending states as live functionality or add fabricated users, services, provider availability, or bookings.
-- The frontend CI workflow runs `npm ci`, `npm test`, and `npm run build` on pushes and pull requests.
 
 ## Configuration and security
 
