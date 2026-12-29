@@ -1,35 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getCustomerBookings } from './bookings.js'
+import { cancelCustomerBooking, getCustomerBookings } from './bookings.js'
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+afterEach(() => vi.unstubAllGlobals())
 
-describe('getCustomerBookings', () => {
-  it('requests the booking list using a normalized and encoded email', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({ bookings: [] }),
-    })
+describe('customer booking API', () => {
+  it('requests bookings for the authenticated session without an email parameter', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ bookings: [] }) })
     vi.stubGlobal('fetch', fetchMock)
-
-    await expect(getCustomerBookings('  Test+User@Example.com  ')).resolves.toEqual({
-      bookings: [],
-    })
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/bookings/api?email=test%2Buser%40example.com',
-      undefined,
-    )
+    await expect(getCustomerBookings()).resolves.toEqual({ bookings: [] })
+    expect(fetchMock).toHaveBeenCalledWith('/bookings/api', undefined)
   })
 
-  it('rejects an empty email without making a request', () => {
-    const fetchMock = vi.fn()
+  it('posts a cancellation request for the selected booking', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ message: 'Booking cancelled successfully.' }) })
     vi.stubGlobal('fetch', fetchMock)
-
-    expect(() => getCustomerBookings('  ')).toThrow(
-      'A customer email address is required.',
-    )
-    expect(fetchMock).not.toHaveBeenCalled()
+    await expect(cancelCustomerBooking(42)).resolves.toEqual({ message: 'Booking cancelled successfully.' })
+    expect(fetchMock).toHaveBeenCalledWith('/bookings/api/42/cancel', { method: 'POST' })
   })
 })
