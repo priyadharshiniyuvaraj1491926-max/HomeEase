@@ -1,22 +1,32 @@
-name: Frontend checks
+name: HomeEase checks
 
 on:
   push:
   pull_request:
 
 jobs:
-  frontend-checks:
+  project-checks:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run backend tests
+        run: python -m pytest -q
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.23.5
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm ci
-      - name: Run tests
+      - name: Run frontend tests
         run: npm test
       - name: Build production bundle
         run: npm run build
