@@ -1,13 +1,11 @@
 import { requestJson } from './requestJson.js'
 
-export function getCustomerBookings(email) {
-  const normalizedEmail = String(email ?? '').trim().toLowerCase()
+export function getCustomerBookings() {
+  return requestJson('/bookings/api')
+}
 
-  if (!normalizedEmail) {
-    throw new TypeError('A customer email address is required.')
-  }
-
-  return requestJson(
-    `/bookings/api?email=${encodeURIComponent(normalizedEmail)}`,
-  )
+export function cancelCustomerBooking(bookingId) {
+  return requestJson(`/bookings/api/${encodeURIComponent(bookingId)}/cancel`, {
+    method: 'POST',
+  })
 }
