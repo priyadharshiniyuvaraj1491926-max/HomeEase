@@ -161,3 +161,20 @@
     width: 100%;
   }
 }
+
+.service-card__book {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-green);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.service-card__book:hover { background: var(--color-green-dark); }
+.service-card__book:focus-visible { outline: 3px solid #9db85e; outline-offset: 3px; }
