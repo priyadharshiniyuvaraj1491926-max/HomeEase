@@ -1,88 +1,43 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import BookingHistoryPage from './BookingHistoryPage.jsx'
-import { getCustomerBookings } from '../api/bookings.js'
+import { getCustomerBookings, cancelCustomerBooking } from '../api/bookings.js'
 
-vi.mock('../api/bookings.js', () => ({
-  getCustomerBookings: vi.fn(),
-}))
+vi.mock('../api/bookings.js', () => ({ getCustomerBookings: vi.fn(), cancelCustomerBooking: vi.fn() }))
+beforeEach(() => { getCustomerBookings.mockReset(); cancelCustomerBooking.mockReset() })
+afterEach(() => { cleanup(); vi.clearAllMocks() })
 
-afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
-})
-
-function renderPage() {
-  return render(
-    <MemoryRouter>
-      <BookingHistoryPage />
-    </MemoryRouter>,
-  )
-}
+function renderPage() { return render(<MemoryRouter><BookingHistoryPage /></MemoryRouter>) }
 
 describe('booking history page', () => {
-  it('loads and displays records returned by the booking API', async () => {
-    getCustomerBookings.mockResolvedValue({
-      bookings: [{
-        id: 17,
-        service_id: 2,
-        service_name: 'Home cleaning',
-        scheduled_at: '2027-01-10T10:00:00+05:30',
-        status: 'confirmed',
-      }],
-    })
+  it('loads the signed-in customer booking list on entry', async () => {
+    getCustomerBookings.mockResolvedValue({ bookings: [{ id: 17, service_id: 2, service_name: 'Home cleaning', scheduled_at: '2027-01-10T10:00:00+05:30', status: 'confirmed' }] })
     renderPage()
-
-    fireEvent.change(screen.getByLabelText('Email address'), {
-      target: { value: 'customer@example.com' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'View bookings' }))
-
     expect(await screen.findByRole('heading', { name: 'Home cleaning' })).toBeVisible()
     expect(screen.getByText('Booking #17')).toBeVisible()
     expect(screen.getByText('confirmed')).toBeVisible()
-    expect(getCustomerBookings).toHaveBeenCalledWith('customer@example.com')
+    expect(getCustomerBookings).toHaveBeenCalledWith()
   })
 
-  it('shows a distinct empty state when the API returns no records', async () => {
+  it('shows an empty state when there are no bookings', async () => {
     getCustomerBookings.mockResolvedValue({ bookings: [] })
     renderPage()
-
-    fireEvent.change(screen.getByLabelText('Email address'), {
-      target: { value: 'empty@example.com' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'View bookings' }))
-
-    expect(await screen.findByRole('heading', { name: 'No bookings found' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'No bookings yet' })).toBeVisible()
   })
 
-  it('shows an error state when the API request fails', async () => {
-    getCustomerBookings.mockRejectedValue(new Error('Request failed'))
+  it('shows an error when the request fails', async () => {
+    getCustomerBookings.mockRejectedValue(new Error('Network unavailable'))
     renderPage()
-
-    fireEvent.change(screen.getByLabelText('Email address'), {
-      target: { value: 'customer@example.com' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'View bookings' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'We could not load bookings right now.',
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('Network unavailable')
   })
 
-  it('explains the current email-only backend security limitation', () => {
+  it('cancels an eligible booking and refreshes the list', async () => {
+    getCustomerBookings.mockResolvedValueOnce({ bookings: [{ id: 9, service_id: 1, scheduled_at: '2027-01-10T10:00:00Z', status: 'pending' }] }).mockResolvedValueOnce({ bookings: [] })
+    cancelCustomerBooking.mockResolvedValue({ message: 'Booking cancelled successfully.' })
     renderPage()
-
-    expect(screen.getByText(/does not yet verify a signed-in customer/)).toBeVisible()
-  })
-
-  it('links to the existing services page', () => {
-    renderPage()
-
-    expect(screen.getByRole('link', { name: 'Browse available services' })).toHaveAttribute(
-      'href',
-      '/services',
-    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }))
+    await waitFor(() => expect(cancelCustomerBooking).toHaveBeenCalledWith(9))
+    expect(await screen.findByRole('heading', { name: 'No bookings yet' })).toBeVisible()
   })
 })
