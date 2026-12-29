@@ -1,86 +1,59 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '../app/App.jsx'
+import { getCurrentUser, loginAccount } from '../api/auth.js'
 
-afterEach(() => {
-  cleanup()
-  vi.unstubAllGlobals()
+vi.mock('../api/auth.js', () => ({
+  getCurrentUser: vi.fn(), loginAccount: vi.fn(), registerAccount: vi.fn(),
+  logoutAccount: vi.fn(), updateCurrentUser: vi.fn(),
+}))
+vi.mock('../api/bookings.js', () => ({ getCustomerBookings: vi.fn().mockResolvedValue({ bookings: [] }), cancelCustomerBooking: vi.fn() }))
+
+beforeEach(() => {
+  getCurrentUser.mockRejectedValue(new Error('No active session'))
+  loginAccount.mockReset()
 })
+afterEach(() => { cleanup(); vi.clearAllMocks() })
+
+function renderLogin() {
+  return render(<MemoryRouter initialEntries={['/login']}><AppRoutes /></MemoryRouter>)
+}
 
 describe('login page', () => {
-  it('renders the login route with labeled required fields', () => {
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
+  it('renders labeled required fields and registration link', () => {
+    renderLogin()
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeVisible()
     expect(screen.getByLabelText('Email address')).toBeRequired()
     expect(screen.getByLabelText('Password')).toBeRequired()
-    expect(
-      screen.getByRole('link', { name: 'Create an account' }),
-    ).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/register')
   })
 
-  it('shows associated errors when required fields are missing', () => {
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
+  it('shows associated validation errors for missing fields', () => {
+    renderLogin()
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-
-    const email = screen.getByLabelText('Email address')
-    const password = screen.getByLabelText('Password')
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Email address: Enter your email address.',
-    )
-    expect(email).toHaveAttribute('aria-describedby', 'login-email-error')
-    expect(password).toHaveAttribute(
-      'aria-describedby',
-      'login-password-error',
-    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Email address: Enter your email address.')
+    expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-describedby', 'login-email-error')
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-describedby', 'login-password-error')
+    expect(loginAccount).not.toHaveBeenCalled()
   })
 
   it('toggles password visibility', () => {
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
+    renderLogin()
     const password = screen.getByLabelText('Password')
-
     expect(password).toHaveAttribute('type', 'password')
     fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
     expect(password).toHaveAttribute('type', 'text')
-    expect(
-      screen.getByRole('button', { name: 'Hide password' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument()
   })
 
-  it('does not simulate successful sign-in without a backend contract', () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    fireEvent.change(screen.getByLabelText('Email address'), {
-      target: { value: 'user@example.com' },
-    })
-    fireEvent.change(screen.getByLabelText('Password'), {
-      target: { value: 'a-password' },
-    })
+  it('submits credentials to the authentication API and handles rejection', async () => {
+    loginAccount.mockRejectedValue(new Error('Invalid email or password.'))
+    renderLogin()
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'user@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Sign-in is not available yet. No account session was created.',
-    )
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.')
+    expect(loginAccount).toHaveBeenCalledWith({ email: 'user@example.com', password: 'wrong-password' })
   })
 })
