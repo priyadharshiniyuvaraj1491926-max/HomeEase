@@ -3,6 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '../app/App.jsx'
 
+vi.mock('../api/auth.js', () => ({
+  getCurrentUser: vi.fn().mockRejectedValue(new Error('No active session')),
+  loginAccount: vi.fn(), registerAccount: vi.fn(), logoutAccount: vi.fn(), updateCurrentUser: vi.fn(),
+}))
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
