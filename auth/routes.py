@@ -96,6 +96,23 @@ def me():
     return jsonify(user=_public(g.user))
 
 
+@auth_bp.patch("/me")
+@login_required
+def update_me():
+    values = _fields("name")
+    if values is None:
+        return jsonify(error="A name is required."), 400
+    name = values[0].strip()
+    if not 1 <= len(name) <= 100:
+        return jsonify(error="Name must be 1 to 100 characters."), 400
+
+    db = get_db()
+    db.execute("UPDATE users SET name = ? WHERE id = ?", (name, g.user["id"]))
+    db.commit()
+    updated = db.execute("SELECT * FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+    return jsonify(user=_public(updated))
+
+
 @auth_bp.post("/logout")
 @login_required
 def logout():
