@@ -35,7 +35,7 @@ Useful backend endpoints:
 - `GET /services/api/categories` — returns active service categories.
 - `GET /services/api` — returns active services. Supports `q`, `category`, `min_price`, `max_price`, and `sort` query parameters.
 - `GET /services/<service-slug>` — renders a service detail page.
-- `GET /bookings/api?email=<email>` — returns booking rows filtered by the supplied email address. This endpoint currently does not authenticate the requester or verify booking ownership; use controlled test data only, never real customer data.
+- `POST /auth/api/register` and `POST /auth/api/login` — create an account or start an authenticated session using an HttpOnly session cookie.\n- `GET /auth/api/me` and `PATCH /auth/api/me` — read or update the signed-in customer's name. Email remains the sign-in identifier.\n- `POST /auth/api/logout` — invalidate the current session.\n- `POST /bookings/api` — create a booking for the signed-in customer.\n- `GET /bookings/api` — list only the signed-in customer's bookings; the email query parameter is not used for authorization.\n- `GET /bookings/api/<id>` and `POST /bookings/api/<id>/cancel` — read or cancel a booking owned by the signed-in customer.
 
 The SQLite database is created automatically at `instance/homeease.sqlite3` by default. Override its location with `HOMEEASE_DATABASE`. No demo service or customer records are inserted automatically; catalogue results remain empty until real records are added through an agreed data-management workflow.
 
@@ -54,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). During development, Vite proxies `/services/api` and `/bookings/api` requests to the Flask server at `http://127.0.0.1:5000`; start the backend as described above when testing these integrations.
+Open the local URL printed by Vite (normally `http://localhost:5173`). During development, Vite proxies `/services/api`, `/auth/api`, and `/bookings/api` requests to the Flask server at `http://127.0.0.1:5000`; start the backend as described above when testing these integrations.
 
 Run frontend tests and create a production build:
 
@@ -69,13 +69,15 @@ To preview a production build locally:
 npm run preview
 ```
 
-## Current integration boundaries
+## Current integration status
 
-- The service catalogue is connected to the existing Flask service API.
-- Login and registration screens provide client-side validation only. Authentication endpoints and session handling are not yet implemented.
-- The customer dashboard and profile screens are present, but customer summary retrieval and profile read/update persistence are pending authenticated backend contracts.
-- Booking history calls `GET /bookings/api?email=<email>` and handles loading, empty, error, and populated responses. Because the endpoint trusts an email query parameter without authenticating the requester or verifying ownership, this integration is for controlled testing only and is not production-safe.
-- Do not treat pending states as live functionality or add fabricated users, services, provider availability, or bookings.
+- The service catalogue is connected to the Flask service API.
+- Registration, login, session restoration, and logout use the Flask authentication API.
+- Customer dashboard and profile read authenticated account data; customers can update their display name.
+- Signed-in customers can submit a service booking request with a future date/time, view only their own booking history, and cancel eligible bookings.
+- Booking creation and ownership checks are enforced by the backend. Older bookings without an owner are intentionally not exposed to customer accounts.
+- The admin API supports provider, category, service, booking-status, and audit-event management. Admin access must be granted through the documented CLI command; public registration never creates administrators.
+- No demo users, bookings, services, or provider availability are seeded automatically.
 
 ## Configuration and security
 

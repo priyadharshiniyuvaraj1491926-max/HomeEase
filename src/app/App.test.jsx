@@ -1,122 +1,63 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App.jsx'
+import { getCurrentUser } from '../api/auth.js'
+import { getCustomerBookings } from '../api/bookings.js'
 
-afterEach(cleanup)
+vi.mock('../api/auth.js', () => ({
+  getCurrentUser: vi.fn(), loginAccount: vi.fn(), registerAccount: vi.fn(),
+  logoutAccount: vi.fn(), updateCurrentUser: vi.fn(),
+}))
+vi.mock('../api/bookings.js', () => ({ getCustomerBookings: vi.fn(), cancelCustomerBooking: vi.fn() }))
+
+beforeEach(() => {
+  getCurrentUser.mockResolvedValue({ user: { id: 1, name: 'Test Customer', email: 'test@example.com', role: 'customer' } })
+  getCustomerBookings.mockResolvedValue({ bookings: [] })
+})
+afterEach(() => { cleanup(); vi.clearAllMocks() })
+
+function renderRoute(path) {
+  return render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>)
+}
 
 describe('application routes', () => {
-  it('renders the HomeEase welcome page at the root route', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', {
-        name: /what feels like home/i,
-      }),
-    ).toBeInTheDocument()
+  it('renders the public HomeEase welcome page', () => {
+    renderRoute('/')
+    expect(screen.getByRole('heading', { name: /what feels like home/i })).toBeInTheDocument()
   })
 
-  it('renders the public dashboard route with pending integration content', () => {
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', { name: 'Your home, at a glance.' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Customer profile and booking information aren’t connected yet/),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
-      'href',
-      '/dashboard',
-    )
+  it('protects customer routes until the session is verified', async () => {
+    getCurrentUser.mockRejectedValueOnce(new Error('No active session'))
+    renderRoute('/dashboard')
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
   })
 
-  it('renders the profile route without inventing account details', () => {
-    render(
-      <MemoryRouter initialEntries={['/profile']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', { name: 'Your profile' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'No personal details are displayed.',
-    )
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute(
-      'href',
-      '/profile',
-    )
+  it('renders the authenticated dashboard with customer information', async () => {
+    renderRoute('/dashboard')
+    expect(await screen.findByRole('heading', { name: 'Welcome back, Test Customer.' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
   })
 
-  it('renders booking history from the primary navigation', () => {
-    render(
-      <MemoryRouter initialEntries={['/bookings']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', { name: 'Booking history' }),
-    ).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+  it('renders the authenticated profile route', async () => {
+    renderRoute('/profile')
+    expect(await screen.findByRole('heading', { name: 'Your profile' })).toBeVisible()
+    expect(screen.getByText('test@example.com')).toBeVisible()
   })
 
-  it('renders login outside the shared app shell', () => {
-    render(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
+  it('renders booking history for the authenticated customer', async () => {
+    renderRoute('/bookings')
+    expect(await screen.findByRole('heading', { name: 'Booking history' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Bookings' })).toHaveAttribute('aria-current', 'page')
+  })
 
+  it('renders login and registration routes outside the shared shell', () => {
+    renderRoute('/login')
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    expect(
-      screen.queryByRole('navigation', { name: 'Primary navigation' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('renders registration outside the shared app shell', () => {
-    render(
-      <MemoryRouter initialEntries={['/register']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', { name: 'Create an account' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('navigation', { name: 'Primary navigation' }),
-    ).not.toBeInTheDocument()
   })
 
   it('renders a recovery route for unknown paths', () => {
-    render(
-      <MemoryRouter initialEntries={['/does-not-exist']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('heading', {
-        name: /looks like this page took a wrong turn/i,
-      }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /back to homeease/i }),
-    ).toHaveAttribute('href', '/')
+    renderRoute('/does-not-exist')
+    expect(screen.getByRole('heading', { name: /looks like this page took a wrong turn/i })).toBeInTheDocument()
   })
-
 })

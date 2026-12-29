@@ -7,7 +7,7 @@ Auth uses an HttpOnly session cookie (8 hours). Errors are `{"error": "..."}`.
 | GET /health | public | |
 | POST /auth/api/register | public | name, email, password (8-128) |
 | POST /auth/api/login | public | email, password |
-| GET /auth/api/me | signed in | |
+| GET /auth/api/me | signed in | |\n| PATCH /auth/api/me | signed in | name (1-100 characters) |
 | POST /auth/api/logout | signed in | |
 | POST /bookings/api | signed in | service_id, scheduled_at |
 | GET /bookings/api | signed in (own only) | |

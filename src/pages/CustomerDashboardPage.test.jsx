@@ -1,58 +1,33 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import CustomerDashboardPage from './CustomerDashboardPage.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { getCustomerBookings } from '../api/bookings.js'
 
-afterEach(cleanup)
+vi.mock('../auth/AuthContext.jsx', () => ({ useAuth: vi.fn() }))
+vi.mock('../api/bookings.js', () => ({ getCustomerBookings: vi.fn(), cancelCustomerBooking: vi.fn() }))
+beforeEach(() => {
+  useAuth.mockReturnValue({ user: { name: 'A Customer', email: 'a@example.com' } })
+  getCustomerBookings.mockResolvedValue({ bookings: [{ id: 1, status: 'pending' }, { id: 2, status: 'completed' }] })
+})
+afterEach(() => { cleanup(); vi.clearAllMocks() })
 
-function renderDashboard() {
-  return render(
-    <MemoryRouter>
-      <CustomerDashboardPage />
-    </MemoryRouter>,
-  )
-}
+function renderDashboard() { return render(<MemoryRouter><CustomerDashboardPage /></MemoryRouter>) }
 
 describe('customer dashboard page', () => {
-  it('renders the customer overview and a link to existing services', () => {
+  it('shows the signed-in customer and live booking summary', async () => {
     renderDashboard()
-
-    expect(
-      screen.getByRole('heading', { name: 'Your home, at a glance.' }),
-    ).toBeVisible()
-    expect(
-      screen.getByRole('heading', { name: 'A little more ease, soon.' }),
-    ).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Explore services' })).toHaveAttribute(
-      'href',
-      '/services',
-    )
+    expect(screen.getByRole('heading', { name: 'Welcome back, A Customer.' })).toBeVisible()
+    expect(await screen.findByText('1')).toBeVisible()
+    expect(screen.getByText('2 total bookings')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Manage profile' })).toHaveAttribute('href', '/profile')
+    expect(getCustomerBookings).toHaveBeenCalled()
   })
 
-  it('clearly explains pending data without showing customer or booking details', () => {
+  it('provides navigation to bookings and services', () => {
     renderDashboard()
-
-    expect(
-      screen.getByRole('heading', { name: 'Your dashboard is taking shape' }),
-    ).toBeVisible()
-    expect(
-      screen.getByText(
-        /Customer profile and booking information aren’t connected yet/,
-      ),
-    ).toBeVisible()
-    expect(
-      screen.getByText(
-        'Your upcoming services will appear here once booking information is connected.',
-      ),
-    ).toBeVisible()
-    expect(
-      screen.getByText('Past visits and booking details aren’t available in the dashboard yet.'),
-    ).toBeVisible()
-    expect(
-      screen.getByText(
-        'This preview doesn’t display customer or booking data.',
-      ),
-    ).toBeVisible()
-    expect(screen.queryByText(/Priya|₹|\$|Booking #[\w-]+/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Explore services' })).toHaveAttribute('href', '/services')
+    expect(screen.getByRole('link', { name: 'View bookings' })).toHaveAttribute('href', '/bookings')
   })
 })
