@@ -74,7 +74,7 @@ npm run preview
 - The service catalogue is connected to the Flask service API.
 - Registration, login, session restoration, and logout use the Flask authentication API.
 - Customer dashboard and profile read authenticated account data; customers can update their display name.
-- Booking history loads only the signed-in customer's bookings and supports cancellation for eligible bookings.
+- Signed-in customers can submit a service booking request with a future date/time, view only their own booking history, and cancel eligible bookings.
 - Booking creation and ownership checks are enforced by the backend. Older bookings without an owner are intentionally not exposed to customer accounts.
 - The admin API supports provider, category, service, booking-status, and audit-event management. Admin access must be granted through the documented CLI command; public registration never creates administrators.
 - No demo users, bookings, services, or provider availability are seeded automatically.
