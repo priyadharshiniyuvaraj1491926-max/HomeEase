@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiError, requestJson } from '../api/requestJson.js'
 import {
   EmptyState,
@@ -40,6 +41,9 @@ function ServiceCard({ service }) {
       <p className="service-card__duration">
         Duration: {service.duration_minutes} minutes
       </p>
+      <Link className="service-card__book" to={`/services/${service.id}/book`} state={{ serviceName: service.name }}>
+        Book this service
+      </Link>
     </li>
   )
 }
