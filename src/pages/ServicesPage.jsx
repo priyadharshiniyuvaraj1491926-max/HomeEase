@@ -16,6 +16,7 @@ function isService(value) {
     typeof value.name === 'string' &&
     typeof value.slug === 'string' &&
     typeof value.short_description === 'string' &&
+    typeof value.price === 'number' &&
     Number.isInteger(value.duration_minutes) &&
     typeof value.category_name === 'string' &&
     typeof value.category_slug === 'string'
@@ -32,14 +33,25 @@ function isCatalogueResponse(value) {
   )
 }
 
+function formatPrice(price) {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(price)
+}
+
 function ServiceCard({ service }) {
   return (
     <li className="service-card">
       <p className="service-card__category">{service.category_name}</p>
       <h2>{service.name}</h2>
       {service.short_description && <p>{service.short_description}</p>}
+      <p className="service-card__price">{formatPrice(service.price)}</p>
       <p className="service-card__duration">
-        Duration: {service.duration_minutes} minutes
+        Duration: {service.duration_minutes >= 60
+          ? `${Math.floor(service.duration_minutes / 60)} hr${service.duration_minutes >= 120 ? 's' : ''}${service.duration_minutes % 60 ? ` ${service.duration_minutes % 60} mins` : ''}`
+          : `${service.duration_minutes} mins`}
       </p>
       <Link className="service-card__book" to={`/services/${service.id}/book`} state={{ serviceName: service.name }}>
         Book this service
@@ -61,9 +73,7 @@ function ServicesPage() {
   useEffect(() => {
     let active = true
     const params = new URLSearchParams()
-    if (query) {
-      params.set('q', query)
-    }
+    if (query) params.set('q', query)
     params.set('sort', sort)
 
     setStatus('loading')
@@ -75,17 +85,13 @@ function ServicesPage() {
         if (!isCatalogueResponse(response)) {
           throw new TypeError('Unexpected service catalogue response.')
         }
-        if (!active) {
-          return
-        }
+        if (!active) return
 
         setServices(response.services)
         setCount(response.count)
         setStatus(response.services.length === 0 ? 'empty' : 'ready')
       } catch (requestError) {
-        if (!active) {
-          return
-        }
+        if (!active) return
 
         if (requestError instanceof ApiError) {
           setErrorMessage(
@@ -124,8 +130,8 @@ function ServicesPage() {
           <p className="services-intro__eyebrow">HomeEase catalogue</p>
           <h1 id="services-title">Browse available services</h1>
           <p>
-            Service information is loaded from the current catalogue. No
-            services are shown until they are returned by the backend.
+            Explore home services with clear starting prices and estimated
+            durations. Choose a service to continue to booking.
           </p>
         </section>
 
@@ -149,6 +155,8 @@ function ServicesPage() {
               onChange={(event) => setSort(event.target.value)}
             >
               <option value="name">Name</option>
+              <option value="price_low">Price: low to high</option>
+              <option value="price_high">Price: high to low</option>
               <option value="duration">Shortest duration</option>
             </select>
           </div>
@@ -173,7 +181,7 @@ function ServicesPage() {
               message={
                 query
                   ? 'Try a different search.'
-                  : 'The catalogue has no active services yet.'
+                  : 'The catalogue has no active services yet. Please check back soon.'
               }
             />
           )}
@@ -187,6 +195,10 @@ function ServicesPage() {
                   <ServiceCard key={service.id} service={service} />
                 ))}
               </ul>
+              <p className="services-price-note">
+                Prices shown are indicative starting prices in INR. Final cost
+                may vary based on the work required.
+              </p>
             </>
           )}
         </section>

@@ -178,3 +178,24 @@
 }
 .service-card__book:hover { background: var(--color-green-dark); }
 .service-card__book:focus-visible { outline: 3px solid #9db85e; outline-offset: 3px; }
+
+
+.service-card__price {
+  margin: 1rem 0 0;
+  color: var(--color-green-dark);
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.service-card__duration {
+  margin: 0.5rem 0 0;
+  padding-top: 0;
+}
+
+.services-price-note {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted, #626b63);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

@@ -26,7 +26,7 @@ const serviceFixture = {
   name: 'Test catalogue entry',
   slug: 'test-catalogue-entry',
   short_description: 'Fixture data for the catalogue view.',
-  price: 0,
+  price: 799,
   duration_minutes: 60,
   image_url: '',
   category_name: 'Test category',
@@ -42,7 +42,7 @@ function renderServicesPage() {
 }
 
 describe('services page', () => {
-  it('loads and displays fields returned by the service catalogue contract', async () => {
+  it('loads and displays the service name, category, price, duration, and booking link', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({ services: [serviceFixture], count: 1 }),
     )
@@ -52,10 +52,10 @@ describe('services page', () => {
     expect(await screen.findByRole('heading', { name: 'Test catalogue entry' }))
       .toBeVisible()
     expect(screen.getByText('Test category')).toBeVisible()
+    expect(screen.getByText('₹799')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Book this service' })).toHaveAttribute('href', '/services/1/book')
-    expect(screen.getByText('Duration: 60 minutes')).toBeVisible()
+    expect(screen.getByText('Duration: 1 hr')).toBeVisible()
     expect(fetchMock).toHaveBeenCalledWith('/services/api?sort=name', undefined)
-    expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
   it('shows an empty state for a successful empty catalogue', async () => {
