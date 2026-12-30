@@ -135,7 +135,7 @@ function CustomerProfilePage() {
             <section className="customer-profile__side-card">
               <span className="customer-profile__side-icon" aria-hidden="true">⌑</span>
               <h2>Account access</h2>
-              <p>Your account is signed in securely. Your email address is used as your sign-in identifier.</p>
+              <p>You are signed in to your HomeEase account. Your email address is used as your sign-in identifier.</p>
               <div className="customer-profile__side-row"><span>Account type</span><strong>{accountType}</strong></div>
               <div className="customer-profile__side-row"><span>Status</span><strong className="customer-profile__active">Active session</strong></div>
             </section>
