@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { createCustomerBooking } from '../api/bookings.js'
-import '../styles/customer-profile.css'
+import '../styles/booking-create.css'
 
 function localDateTimeMinimum() {
   const now = new Date()
@@ -13,6 +13,7 @@ function BookingCreatePage() {
   const { serviceId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const serviceName = location.state?.serviceName || 'Selected service'
   const [scheduledAt, setScheduledAt] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -40,29 +41,55 @@ function BookingCreatePage() {
   }
 
   return (
-    <main className="customer-profile" id="main-content">
-      <div className="customer-profile__content">
-        <p className="customer-profile__eyebrow">HomeEase booking</p>
-        <h1>Request a service</h1>
-        <p className="customer-profile__intro">Choose a suitable date and time for {location.state?.serviceName || 'your selected service'}.</p>
-        <section className="customer-profile__editor" aria-labelledby="booking-create-title">
-          <h2 id="booking-create-title">{location.state?.serviceName || 'Selected service'}</h2>
-          {error && <p className="customer-profile__errors" role="alert">{error}</p>}
-          <form onSubmit={handleSubmit}>
-            <div className="customer-profile__field">
+    <main className="booking-create" id="main-content">
+      <div className="booking-create__content">
+        <Link className="booking-create__back" to="/services">← Back to services</Link>
+        <header className="booking-create__header">
+          <p className="booking-create__eyebrow">HOME EASE · SERVICE REQUEST</p>
+          <h1>Let’s get your home sorted.</h1>
+          <p>Pick a time that works for you. We’ll save your request to your account.</p>
+        </header>
+
+        <div className="booking-create__steps" aria-label="Booking steps">
+          <div className="booking-create__step booking-create__step--complete"><span>✓</span><div><strong>Choose service</strong><small>Service selected</small></div></div>
+          <div className="booking-create__step booking-create__step--active"><span>2</span><div><strong>Pick a time</strong><small>Your preferred schedule</small></div></div>
+          <div className="booking-create__step"><span>3</span><div><strong>Request sent</strong><small>Review in My bookings</small></div></div>
+        </div>
+
+        <div className="booking-create__layout">
+          <section className="booking-create__form-card" aria-labelledby="booking-create-title">
+            <div className="booking-create__card-heading">
+              <span className="booking-create__card-icon" aria-hidden="true">◷</span>
+              <div><p>YOUR SCHEDULE</p><h2 id="booking-create-title">When should we come?</h2></div>
+            </div>
+            <p className="booking-create__helper">Choose a date and time in the future. You can review the request in your booking history after submitting.</p>
+            {error && <p className="booking-create__error" role="alert">{error}</p>}
+            <form onSubmit={handleSubmit}>
               <label htmlFor="booking-date">Preferred date and time</label>
               <input id="booking-date" name="scheduledAt" type="datetime-local"
                 min={localDateTimeMinimum()} required value={scheduledAt}
                 onChange={(event) => setScheduledAt(event.target.value)} />
-            </div>
-            <div className="customer-profile__actions">
-              <button className="customer-profile__button" type="submit" disabled={submitting}>
-                {submitting ? 'Submitting…' : 'Confirm booking request'}
-              </button>
-              <Link className="customer-profile__cancel" to="/services">Back to services</Link>
-            </div>
-          </form>
-        </section>
+              <div className="booking-create__actions">
+                <button type="submit" disabled={submitting || !scheduledAt}>
+                  {submitting ? 'Sending request…' : 'Confirm service request'} <span aria-hidden="true">→</span>
+                </button>
+                <Link to="/services">Change service</Link>
+              </div>
+            </form>
+            <p className="booking-create__privacy">Your request is linked to your signed-in HomeEase account.</p>
+          </section>
+
+          <aside className="booking-create__summary">
+            <p className="booking-create__summary-label">YOUR SELECTION</p>
+            <span className="booking-create__summary-icon" aria-hidden="true">⌂</span>
+            <h2>{serviceName}</h2>
+            <p className="booking-create__summary-copy">Selected HomeEase service</p>
+            <div className="booking-create__summary-row"><span>Service ID</span><strong>#{serviceId}</strong></div>
+            <div className="booking-create__summary-row"><span>Preferred time</span><strong>{scheduledAt ? new Date(scheduledAt).toLocaleString() : 'Not selected yet'}</strong></div>
+            <div className="booking-create__summary-note"><strong>What happens next?</strong><p>Submit your preferred schedule, then visit My bookings to see the request status.</p></div>
+            <Link to="/bookings" className="booking-create__history-link">View my bookings →</Link>
+          </aside>
+        </div>
       </div>
     </main>
   )
