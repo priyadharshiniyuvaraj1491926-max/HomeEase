@@ -15,7 +15,7 @@ beforeEach(() => {
   getCurrentUser.mockResolvedValue({ user: { id: 1, name: 'Test Customer', email: 'test@example.com', role: 'customer' } })
   getCustomerBookings.mockResolvedValue({ bookings: [] })
 })
-afterEach(() => { cleanup(); vi.clearAllMocks() })
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals() })
 
 describe('customer navigation journey', () => {
   it('navigates from Home to Services and authenticated Booking History', async () => {
@@ -26,7 +26,7 @@ describe('customer navigation journey', () => {
 
     render(<MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter>)
 
-    expect(screen.getByRole('heading', { name: /what feels like home/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /a happier home/i })).toBeVisible()
     const navigation = screen.getByRole('navigation', { name: 'Primary navigation' })
     const servicesLink = within(navigation).getByRole('link', { name: 'Services' })
     fireEvent.click(servicesLink)
