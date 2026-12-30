@@ -21,10 +21,11 @@ function renderPage() {
 }
 
 describe('booking creation page', () => {
-  it('renders the selected service and required date field', () => {
+  it('renders the selected service, booking steps and required date field', () => {
     renderPage()
-    expect(screen.getByRole('heading', { name: 'Request a service' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Let’s get your home sorted.' })).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Home cleaning' })).toBeVisible()
+    expect(screen.getByText('Pick a time')).toBeVisible()
     expect(screen.getByLabelText('Preferred date and time')).toBeRequired()
   })
 
@@ -32,7 +33,7 @@ describe('booking creation page', () => {
     createCustomerBooking.mockResolvedValue({ booking: { id: 9 } })
     renderPage()
     fireEvent.change(screen.getByLabelText('Preferred date and time'), { target: { value: '2099-01-10T10:00' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking request' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm service request' }))
     expect(await screen.findByRole('heading', { name: 'Booking history' })).toBeVisible()
     expect(createCustomerBooking).toHaveBeenCalledWith({
       service_id: 3,
@@ -44,7 +45,7 @@ describe('booking creation page', () => {
     createCustomerBooking.mockRejectedValue(new Error('Selected service is unavailable.'))
     renderPage()
     fireEvent.change(screen.getByLabelText('Preferred date and time'), { target: { value: '2099-01-10T10:00' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking request' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm service request' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Selected service is unavailable.')
   })
 })
