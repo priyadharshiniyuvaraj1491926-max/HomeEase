@@ -30,7 +30,7 @@ describe('customer navigation journey', () => {
     const navigation = screen.getByRole('navigation', { name: 'Primary navigation' })
     const servicesLink = within(navigation).getByRole('link', { name: 'Services' })
     fireEvent.click(servicesLink)
-    expect(await screen.findByRole('heading', { name: 'Browse available services' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /good care for every corner of home/i })).toBeVisible()
     expect(await screen.findByRole('heading', { name: 'No services available' })).toBeVisible()
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
