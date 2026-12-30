@@ -32,7 +32,11 @@ describe('customer navigation journey', () => {
     fireEvent.click(servicesLink)
     expect(await screen.findByRole('heading', { name: /good care for/i })).toBeVisible()
     expect(await screen.findByRole('heading', { name: 'No services available' })).toBeVisible()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining([
+      '/services/api/categories',
+      '/services/api?sort=name',
+    ]))
 
     const bookingsLink = within(navigation).getByRole('link', { name: 'Bookings' })
     fireEvent.click(bookingsLink)
