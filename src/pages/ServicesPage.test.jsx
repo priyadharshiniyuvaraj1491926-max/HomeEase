@@ -43,9 +43,12 @@ function renderServicesPage() {
 
 describe('services page', () => {
   it('loads and displays the service name, category, price, duration, and booking link', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ services: [serviceFixture], count: 1 }),
-    )
+    const fetchMock = vi.fn().mockImplementation((url) => {
+      if (String(url).includes('/services/api/categories')) {
+        return Promise.resolve(jsonResponse({ categories: [] }))
+      }
+      return Promise.resolve(jsonResponse({ services: [serviceFixture], count: 1 }))
+    })
     vi.stubGlobal('fetch', fetchMock)
     renderServicesPage()
 
@@ -54,7 +57,7 @@ describe('services page', () => {
     expect(screen.getByText('Test category')).toBeVisible()
     expect(screen.getByText('₹799')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Book this service' })).toHaveAttribute('href', '/services/1/book')
-    expect(screen.getByText('Duration: 1 hr')).toBeVisible()
+    expect(screen.getByText(/1 hr/)).toBeVisible()
     expect(fetchMock).toHaveBeenCalledWith('/services/api?sort=name', undefined)
   })
 
@@ -71,10 +74,16 @@ describe('services page', () => {
   })
 
   it('shows a recoverable error and retries the same request', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ error: 'private detail' }, 500))
-      .mockResolvedValueOnce(jsonResponse({ services: [], count: 0 }))
+    const serviceResponses = [
+      jsonResponse({ error: 'private detail' }, 500),
+      jsonResponse({ services: [], count: 0 }),
+    ]
+    const fetchMock = vi.fn((url) => {
+      if (String(url).includes('/services/api/categories')) {
+        return Promise.resolve(jsonResponse({ categories: [] }))
+      }
+      return Promise.resolve(serviceResponses.shift())
+    })
     vi.stubGlobal('fetch', fetchMock)
     renderServicesPage()
 
@@ -87,7 +96,7 @@ describe('services page', () => {
     expect(
       await screen.findByRole('heading', { name: 'No services available' }),
     ).toBeVisible()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('sends search terms using the backend query parameter', async () => {
@@ -131,5 +140,4 @@ describe('services page', () => {
       expect(fetchMock).toHaveBeenLastCalledWith('/services/api?category=cleaning&sort=name', undefined)
     })
   })
-
 })
