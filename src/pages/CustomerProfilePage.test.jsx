@@ -16,7 +16,7 @@ describe('customer profile page', () => {
     renderPage()
     expect(screen.getByRole('heading', { name: 'Your profile' })).toBeVisible()
     expect(screen.getAllByText('A Customer')).toHaveLength(2)
-    expect(screen.getByText('a@example.com')).toBeVisible()
+    expect(screen.getAllByText('a@example.com')).toHaveLength(2)
     expect(screen.getByText('Profile information')).toBeVisible()
     expect(screen.getByText('Account access')).toBeVisible()
     expect(screen.getByRole('link', { name: /Explore services/ })).toHaveAttribute('href', '/services')
