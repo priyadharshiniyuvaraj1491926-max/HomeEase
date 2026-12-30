@@ -26,17 +26,17 @@ describe('customer profile page', () => {
   it('validates and saves the customer name', async () => {
     saveProfile.mockResolvedValue({ name: 'Updated Customer', email: 'a@example.com', role: 'customer' })
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit details' }))
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Updated Customer' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ name: 'Updated Customer' }))
-    expect(await screen.findByRole('status')).toHaveTextContent('Profile updated successfully.')
+    expect(await screen.findByRole('status')).toHaveTextContent('Your profile has been updated successfully.')
   })
 
   it('shows API errors and allows cancel', async () => {
     saveProfile.mockRejectedValue(new Error('Unable to save'))
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit details' }))
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Changed' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save')
