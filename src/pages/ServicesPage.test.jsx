@@ -110,4 +110,26 @@ describe('services page', () => {
       )
     })
   })
+
+  it('loads categories and filters the catalogue by category', async () => {
+    const fetchMock = vi.fn((url) => {
+      if (String(url).includes('/services/api/categories')) {
+        return Promise.resolve(jsonResponse({
+          categories: [{ id: 1, name: 'Cleaning', slug: 'cleaning', description: '', service_count: 1 }],
+        }))
+      }
+      return Promise.resolve(jsonResponse({ services: [serviceFixture], count: 1 }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    renderServicesPage()
+
+    const cleaningFilter = await screen.findByRole('button', { name: /Cleaning/ })
+    expect(cleaningFilter).toBeVisible()
+    fireEvent.click(cleaningFilter)
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenLastCalledWith('/services/api?category=cleaning&sort=name', undefined)
+    })
+  })
+
 })
