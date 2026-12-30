@@ -101,7 +101,7 @@ describe('services page', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search services' }), {
       target: { value: 'cleaning' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Search services' }))
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenLastCalledWith(
