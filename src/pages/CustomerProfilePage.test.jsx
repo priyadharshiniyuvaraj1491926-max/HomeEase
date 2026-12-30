@@ -15,7 +15,7 @@ describe('customer profile page', () => {
   it('shows the authenticated customer details', () => {
     renderPage()
     expect(screen.getByRole('heading', { name: 'Your profile' })).toBeVisible()
-    expect(screen.getByText('A Customer')).toBeVisible()
+    expect(screen.getAllByText('A Customer')).toHaveLength(2)
     expect(screen.getByText('a@example.com')).toBeVisible()
     expect(screen.getByText('Profile information')).toBeVisible()
     expect(screen.getByText('Account access')).toBeVisible()
@@ -41,6 +41,6 @@ describe('customer profile page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByText('A Customer')).toBeVisible()
+    expect(screen.getAllByText('A Customer')).toHaveLength(2)
   })
 })
