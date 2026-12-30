@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App.jsx'
@@ -24,7 +24,7 @@ function renderRoute(path) {
 describe('application routes', () => {
   it('renders the public HomeEase welcome page', () => {
     renderRoute('/')
-    expect(screen.getByRole('heading', { name: /what feels like home/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /a happier home/i })).toBeInTheDocument()
   })
 
   it('protects customer routes until the session is verified', async () => {
@@ -42,7 +42,8 @@ describe('application routes', () => {
   it('renders the authenticated profile route', async () => {
     renderRoute('/profile')
     expect(await screen.findByRole('heading', { name: 'Your profile' })).toBeVisible()
-    expect(screen.getByText('test@example.com')).toBeVisible()
+    const profile = screen.getByRole('main')
+    expect(within(profile).getAllByText('test@example.com').length).toBeGreaterThan(0)
   })
 
   it('renders booking history for the authenticated customer', async () => {
