@@ -17,6 +17,10 @@ describe('customer profile page', () => {
     expect(screen.getByRole('heading', { name: 'Your profile' })).toBeVisible()
     expect(screen.getByText('A Customer')).toBeVisible()
     expect(screen.getByText('a@example.com')).toBeVisible()
+    expect(screen.getByText('Profile information')).toBeVisible()
+    expect(screen.getByText('Account access')).toBeVisible()
+    expect(screen.getByRole('link', { name: /Explore services/ })).toHaveAttribute('href', '/services')
+    expect(screen.getByRole('link', { name: /View my bookings/ })).toHaveAttribute('href', '/bookings')
   })
 
   it('validates and saves the customer name', async () => {
