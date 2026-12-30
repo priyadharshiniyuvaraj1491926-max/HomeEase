@@ -82,35 +82,86 @@ CREATE INDEX IF NOT EXISTS idx_bookings_status
 ON bookings(status);
 """
 
-# Indicative demo catalogue prices in INR. Administrators can change these later.
+# Indicative demo starting prices in INR; administrators can update these values.
 DEFAULT_CATALOGUE = (
-    ("Cleaning", "cleaning", "Home cleaning and deep-cleaning services.", (
+    ("Cleaning", "cleaning", "Home cleaning, deep cleaning, and upholstery care.", (
         ("Basic Home Cleaning", "basic-home-cleaning", "Routine cleaning for everyday living spaces.", 799, 120),
         ("Deep Home Cleaning", "deep-home-cleaning", "Detailed cleaning for rooms, floors, and common areas.", 1499, 240),
+        ("Sofa and Upholstery Cleaning", "sofa-upholstery-cleaning", "Refresh sofas and upholstered furniture.", 899, 90),
+        ("Kitchen Deep Cleaning", "kitchen-deep-cleaning", "Detailed degreasing and cleaning of kitchen surfaces.", 699, 120),
+        ("Move-in / Move-out Cleaning", "move-in-move-out-cleaning", "A detailed clean before moving into or out of a home.", 1899, 240),
     )),
-    ("Plumbing", "plumbing", "Repairs for taps, pipes, and household plumbing.", (
+    ("Plumbing", "plumbing", "Repairs and installations for household plumbing.", (
         ("Tap Repair", "tap-repair", "Inspection and repair of a leaking or faulty tap.", 299, 60),
         ("Pipe Leakage Repair", "pipe-leakage-repair", "Find and repair a common household pipe leak.", 499, 60),
+        ("Drain Blockage Removal", "drain-blockage-removal", "Clear a common sink or bathroom drain blockage.", 399, 60),
+        ("Bathroom Fitting Installation", "bathroom-fitting-installation", "Install a standard bathroom fitting.", 699, 90),
+        ("Water Tank Cleaning", "water-tank-cleaning", "Cleaning service for a household water storage tank.", 1499, 180),
     )),
     ("Electrical", "electrical", "Common electrical installation and repair work.", (
         ("Fan Installation", "fan-installation", "Installation of one ceiling fan at an existing point.", 399, 60),
         ("Switch Repair", "switch-repair", "Repair or replacement of a faulty switch.", 199, 30),
+        ("Light Installation", "light-installation", "Install a standard light fixture at an existing point.", 249, 45),
+        ("Inverter Inspection", "inverter-inspection", "Basic inspection of a home inverter and connections.", 499, 60),
+        ("Minor Wiring Repair", "minor-wiring-repair", "Inspection and repair of an accessible minor wiring issue.", 799, 90),
     )),
-    ("Painting", "painting", "Painting and touch-up services for your home.", (
+    ("Painting", "painting", "Painting, touch-ups, and wall refresh services.", (
         ("Single Room Painting", "single-room-painting", "Painting service for one standard room.", 2999, 480),
+        ("Wall Touch-up", "wall-touch-up", "Small-area wall paint touch-up for scuffs and marks.", 799, 120),
+        ("Full Home Painting Consultation", "full-home-painting-consultation", "On-site assessment and estimate for a full home repaint.", 499, 60),
     )),
     ("Appliance Repair", "appliance-repair", "Maintenance and repair for household appliances.", (
         ("AC Service", "ac-service", "Basic air-conditioner inspection and servicing.", 799, 60),
         ("Washing Machine Repair", "washing-machine-repair", "Inspection and common washing-machine repairs.", 599, 60),
+        ("Refrigerator Repair", "refrigerator-repair", "Inspection of common refrigerator cooling issues.", 599, 60),
+        ("Microwave Repair", "microwave-repair", "Inspection of common microwave oven faults.", 499, 60),
+        ("Geyser Service", "geyser-service", "Basic inspection and servicing of a household water heater.", 599, 60),
     )),
-    ("Pest Control", "pest-control", "General pest inspection and treatment.", (
+    ("Pest Control", "pest-control", "Home pest inspection and treatment services.", (
         ("General Pest Control", "general-pest-control", "General pest-control treatment for a home.", 999, 120),
+        ("Termite Inspection", "termite-inspection", "Inspection for visible signs of termite activity.", 699, 60),
+        ("Mosquito Control", "mosquito-control", "Treatment focused on common mosquito breeding areas.", 899, 90),
     )),
     ("Gardening", "gardening", "Garden and outdoor-space maintenance.", (
         ("Garden Maintenance", "garden-maintenance", "Basic trimming, cleaning, and garden upkeep.", 499, 60),
+        ("Lawn Care", "lawn-care", "Basic lawn mowing and tidy-up for a small garden.", 699, 90),
     )),
-    ("Carpentry", "carpentry", "Furniture and basic household woodwork repairs.", (
+    ("Carpentry", "carpentry", "Furniture, doors, and household woodwork repairs.", (
         ("Furniture Repair", "furniture-repair", "Basic repair for common household furniture issues.", 499, 60),
+        ("Door and Handle Repair", "door-handle-repair", "Adjustment or repair of a common door or handle issue.", 299, 45),
+        ("Curtain Rod Installation", "curtain-rod-installation", "Install a curtain rod at an existing mounting point.", 399, 60),
+    )),
+    ("Laundry", "laundry", "Convenient laundry and garment-care services.", (
+        ("Wash and Fold", "wash-and-fold", "Everyday clothing wash and fold service, starting price.", 199, 1440),
+        ("Ironing Service", "ironing-service", "Ironing for a small bundle of everyday garments.", 149, 60),
+    )),
+    ("Water Purifier", "water-purifier", "Installation and routine care for home water purifiers.", (
+        ("RO Service", "ro-service", "Basic inspection and servicing of a domestic RO purifier.", 499, 60),
+        ("Water Purifier Installation", "water-purifier-installation", "Install a purifier at an existing point.", 699, 90),
+    )),
+    ("Kitchen Care", "kitchen-care", "Care and maintenance for kitchen equipment.", (
+        ("Chimney Cleaning", "chimney-cleaning", "Clean accessible filters and surfaces of a kitchen chimney.", 799, 90),
+        ("Hob Repair", "hob-repair", "Inspection of common gas hob operating issues.", 499, 60),
+    )),
+    ("Bathroom Care", "bathroom-care", "Bathroom cleaning and fixture maintenance.", (
+        ("Bathroom Deep Cleaning", "bathroom-deep-cleaning", "Detailed cleaning of tiles, fittings, and surfaces.", 499, 90),
+        ("Bathroom Silicone Sealing", "bathroom-silicone-sealing", "Refresh a small area of worn bathroom silicone sealing.", 599, 90),
+    )),
+    ("Moving and Shifting", "moving-shifting", "Help with small home moves and furniture handling.", (
+        ("Local Moving Assistance", "local-moving-assistance", "Basic local moving assistance; final quote depends on volume.", 1999, 180),
+        ("Furniture Assembly", "furniture-assembly", "Assembly of one standard flat-pack furniture item.", 699, 90),
+    )),
+    ("Home Security", "home-security", "Basic home security device installation services.", (
+        ("CCTV Camera Installation", "cctv-camera-installation", "Installation of one camera at an existing suitable point.", 1499, 120),
+        ("Video Doorbell Setup", "video-doorbell-setup", "Setup of a compatible video doorbell.", 699, 60),
+    )),
+    ("Smart Home", "smart-home", "Setup help for compatible smart home devices.", (
+        ("Smart Bulb Setup", "smart-bulb-setup", "Setup and pairing of compatible smart bulbs.", 299, 45),
+        ("Smart Speaker Setup", "smart-speaker-setup", "Connect a compatible smart speaker to the home network.", 399, 45),
+    )),
+    ("Car Care", "car-care", "Convenient basic vehicle cleaning at home.", (
+        ("Exterior Car Wash", "exterior-car-wash", "Basic exterior wash for one standard car.", 399, 45),
+        ("Car Interior Cleaning", "car-interior-cleaning", "Vacuum and wipe-down of common interior surfaces.", 699, 90),
     )),
 )
 
